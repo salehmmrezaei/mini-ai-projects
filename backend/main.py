@@ -23,3 +23,11 @@ def get_document(document_id: str):
         return {"document_id": document_id, "text": documents[document_id]}
     else:
         raise HTTPException(status_code=404, detail="Document not found")
+
+@app.get("/all_documents", status_code=200)
+def get_all_documents():
+    if not documents:
+        raise HTTPException(status_code=404, detail="No documents found")
+    document_list = [{"document_id": doc_id, "text": text} for doc_id, text in documents.items()]
+    return {"documents": document_list}
+
