@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
 from uuid import uuid4
+from pydantic import BaseModel, field_validator
 
 app = FastAPI()
 
@@ -8,6 +8,12 @@ documents = {}
 
 class DocumentInput(BaseModel):
     text: str
+    @field_validator("text")
+    @classmethod
+    def validate_text(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Text cannot be empty")
+        return value.strip()
 
 
 @app.post("/documents", status_code=201)
@@ -26,8 +32,7 @@ def get_document(document_id: str):
 
 @app.get("/all_documents", status_code=200)
 def get_all_documents():
-    if not documents:
-        raise HTTPException(status_code=404, detail="No documents found")
     document_list = [{"document_id": doc_id, "text": text} for doc_id, text in documents.items()]
     return {"documents": document_list}
+
 
