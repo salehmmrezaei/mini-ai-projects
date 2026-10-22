@@ -19,3 +19,4 @@ def compute_embedding_loss(predicted: torch.Tensor, target: torch.Tensor) -> tor
     loss_function = torch.nn.MSELoss()
     loss = loss_function(predicted, target)
     return loss
+
