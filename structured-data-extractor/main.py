@@ -1,37 +1,16 @@
-from ollama import Client
-from pydantic import BaseModel
+from extractor import extract_customer_loan_data
 
-class Application(BaseModel):
-    name: str | None = None
-    occupation: str | None = None
-    monthly_income: float | None = None
-    income_basis: str | None = None
-    requested_loan: float | None = None
-    currency: str | None = None
 
-client = Client(
-    host="http://localhost:11434",
-    timeout=120
-)
+def main():
+    customer_message = """
+    My name is Marco Rossi. I earn 2300 euros net
+    per month and want a loan of 15000 euros.
+    I am a Teacher.
+    """
 
-def extract_information(text: str) -> Application:
-    response = client.chat(
-        model="qwen3:4b",
-        messages=[
-            {
-                "role": "system",
-                "content": (
-                    "Extract information from the supplied text. "
-                    "Return null for missing or ambiguous values. "
-                    "Do not invent information."
-                )
-            },
-            {"role": "user", "content": text}
-        ],
-        format=Application.model_json_schema(),
-        options={"temperature": 0}
-    )
+    result = extract_customer_loan_data(customer_message)
+    print(result.model_dump_json(indent=2))
 
-    return Application.model_validate_json(
-        response.message.content
-    )
+
+if __name__ == "__main__":
+    main()
