@@ -4,19 +4,19 @@
             "total_tasks": 5,
             "passed_tasks": 2,
             "pass_rate": 0.4,
-            "average_score": 0.72,
-            "average_duration": 5.006763575,
-            "average_load_duration": 2.7722281414,
-            "average_tokens_per_second": 46.26648402619439
+            "average_score": 0.8533333333333334,
+            "average_duration": 5.4462472334,
+            "average_load_duration": 3.0904555668,
+            "average_tokens_per_second": 45.58184675750092
         },
         "qwen3:4b": {
             "total_tasks": 5,
-            "passed_tasks": 3,
-            "pass_rate": 0.6,
-            "average_score": 0.76,
-            "average_duration": 34.658601416799996,
-            "average_load_duration": 3.0415662584,
-            "average_tokens_per_second": 29.128958813888442
+            "passed_tasks": 5,
+            "pass_rate": 1.0,
+            "average_score": 1.0,
+            "average_duration": 36.4314369162,
+            "average_load_duration": 3.8897315748,
+            "average_tokens_per_second": 28.558304478580535
         }
     },
     "tasks": [
@@ -25,12 +25,12 @@
             "models": {
                 "llama3.2": {
                     "metrics": {
-                        "total_duration": 6.116295875,
-                        "load_duration": 4.198282083,
-                        "generation_duration": 1.312419,
+                        "total_duration": 6.894366292,
+                        "load_duration": 5.012367,
+                        "generation_duration": 1.347028,
                         "prompt_tokens": 123,
                         "generated_tokens": 50,
-                        "tokens_per_second": 38.09758926074676,
+                        "tokens_per_second": 37.11875328500967,
                         "output": "A software company conducted a six-month trial of a four-day workweek, resulting in increased employee productivity by 15% and reduced operational costs by 8%. The trial's positive outcomes led to the company making the four-day workweek permanent."
                     },
                     "evaluation": {
@@ -48,21 +48,22 @@
                 },
                 "qwen3:4b": {
                     "metrics": {
-                        "total_duration": 18.347344625,
-                        "load_duration": 4.276897666,
-                        "generation_duration": 13.550309,
+                        "total_duration": 18.691081166,
+                        "load_duration": 4.59175975,
+                        "generation_duration": 13.591588,
                         "prompt_tokens": 114,
                         "generated_tokens": 400,
-                        "tokens_per_second": 29.519622024855668,
+                        "tokens_per_second": 29.42996800668178,
                         "output": "A software company implemented a six-month trial of a four-day workweek, which boosted productivity by 15% and reduced operational costs by 8% while improving employee satisfaction. Based on these results, the company made the four-day workweek permanent."
                     },
                     "evaluation": {
-                        "score": 0.8,
-                        "passed": false,
+                        "score": 1.0,
+                        "passed": true,
                         "matched_facts": [
                             "The company introduced a four-day workweek for six months.",
                             "Employee productivity increased by 15%.",
                             "Operational costs decreased by 8%.",
+                            "Employee satisfaction improved.",
                             "The company made the four-day workweek permanent."
                         ],
                         "sentence_count": 2,
@@ -76,12 +77,12 @@
             "models": {
                 "llama3.2": {
                     "metrics": {
-                        "total_duration": 4.3474045,
-                        "load_duration": 2.49502225,
-                        "generation_duration": 1.339636,
+                        "total_duration": 4.189531042,
+                        "load_duration": 2.42327325,
+                        "generation_duration": 1.293433,
                         "prompt_tokens": 133,
                         "generated_tokens": 52,
-                        "tokens_per_second": 38.81651433673027,
+                        "tokens_per_second": 40.203087442488325,
                         "output": "{\n    \"name\": \"Daniel\",\n    \"age\": null,\n    \"occupation\": \"software engineer\",\n    \"city\": \"Berlin\",\n    \"skills\": [\n        \"Python\",\n        \"Docker\",\n        \"PostgreSQL\"\n    ]\n}"
                     },
                     "evaluation": {
@@ -94,12 +95,12 @@
                 },
                 "qwen3:4b": {
                     "metrics": {
-                        "total_duration": 70.884230917,
-                        "load_duration": 3.138237584,
-                        "generation_duration": 67.212333,
+                        "total_duration": 73.458071458,
+                        "load_duration": 2.58722,
+                        "generation_duration": 70.358011,
                         "prompt_tokens": 124,
                         "generated_tokens": 1905,
-                        "tokens_per_second": 28.343012583717336,
+                        "tokens_per_second": 27.075808041247782,
                         "output": "{\"name\": \"Daniel\", \"age\": 29, \"occupation\": \"software engineer\", \"city\": \"Berlin\", \"skills\": [\"Python\", \"Docker\", \"PostgreSQL\"]}"
                     },
                     "evaluation": {
@@ -117,12 +118,12 @@
             "models": {
                 "llama3.2": {
                     "metrics": {
-                        "total_duration": 3.026776208,
-                        "load_duration": 2.682259166,
-                        "generation_duration": 0.026825,
+                        "total_duration": 3.001716541,
+                        "load_duration": 2.681097208,
+                        "generation_duration": 0.026163,
                         "prompt_tokens": 83,
                         "generated_tokens": 2,
-                        "tokens_per_second": 74.55731593662628,
+                        "tokens_per_second": 76.44383289378129,
                         "output": "Negative"
                     },
                     "evaluation": {
@@ -132,12 +133,12 @@
                 },
                 "qwen3:4b": {
                     "metrics": {
-                        "total_duration": 23.517839709,
-                        "load_duration": 2.598827917,
-                        "generation_duration": 20.543527,
+                        "total_duration": 24.21836975,
+                        "load_duration": 3.120557083,
+                        "generation_duration": 20.71955,
                         "prompt_tokens": 73,
                         "generated_tokens": 605,
-                        "tokens_per_second": 29.449665580793404,
+                        "tokens_per_second": 29.19947585734246,
                         "output": "Negative"
                     },
                     "evaluation": {
@@ -152,28 +153,28 @@
             "models": {
                 "llama3.2": {
                     "metrics": {
-                        "total_duration": 3.871863375,
-                        "load_duration": 2.101911583,
-                        "generation_duration": 1.389003,
+                        "total_duration": 4.485239542,
+                        "load_duration": 2.675566167,
+                        "generation_duration": 1.41622,
                         "prompt_tokens": 124,
                         "generated_tokens": 56,
-                        "tokens_per_second": 40.31668758094835,
+                        "tokens_per_second": 39.54187908658259,
                         "output": "Here are the answers based on the provided context:\n\n1. Marketing has the most employees with 15 employees.\n2. The Engineering department is managed by Sarah.\n3. Insufficient information: The context only mentions the department heads, but it does not mention who manages Finance."
                     },
                     "evaluation": {
-                        "score": 0.0,
+                        "score": 0.6666666666666666,
                         "passed": false,
-                        "correct_answers": 0
+                        "correct_answers": 2
                     }
                 },
                 "qwen3:4b": {
                     "metrics": {
-                        "total_duration": 20.327392417,
-                        "load_duration": 2.583759125,
-                        "generation_duration": 17.223297,
+                        "total_duration": 20.927722791,
+                        "load_duration": 2.843816333,
+                        "generation_duration": 17.55401,
                         "prompt_tokens": 117,
                         "generated_tokens": 508,
-                        "tokens_per_second": 29.494933519406885,
+                        "tokens_per_second": 28.93925661430066,
                         "output": "1. Engineering  \n2. Sarah  \n3. Insufficient information"
                     },
                     "evaluation": {
@@ -189,12 +190,12 @@
             "models": {
                 "llama3.2": {
                     "metrics": {
-                        "total_duration": 7.671477917,
-                        "load_duration": 2.383665625,
-                        "generation_duration": 4.981753,
+                        "total_duration": 8.66038275,
+                        "load_duration": 2.659974209,
+                        "generation_duration": 5.693365,
                         "prompt_tokens": 90,
                         "generated_tokens": 197,
-                        "tokens_per_second": 39.544313015920295,
+                        "tokens_per_second": 34.60168107964271,
                         "output": "To solve this problem, let's break it down step by step:\n\n1. 25% of the products are defective, so the number of defective products is:\n   25% of 120 = 0.25 x 120 = 30\n\n2. One-third of the defective products are repaired, so the number of repaired products is:\n   1/3 of 30 = 10\n\n3. The remaining defective products are removed, so the number of remaining defective products is:\n   30 - 10 = 20\n\n4. Since the remaining defective products are removed, the number of functional products remains the same as the original number of products minus the number of defective products:\n   120 - 30 = 90\n\nHowever, we need to consider that 10 products were repaired, so they are now functional. Therefore, the total number of functional products is:\n   90 + 10 = 100\n\nFinal answer: 100"
                     },
                     "evaluation": {
@@ -204,17 +205,17 @@
                 },
                 "qwen3:4b": {
                     "metrics": {
-                        "total_duration": 40.216199416,
-                        "load_duration": 2.610109,
-                        "generation_duration": 37.208418,
+                        "total_duration": 44.861939416,
+                        "load_duration": 6.305304708,
+                        "generation_duration": 38.121273,
                         "prompt_tokens": 83,
                         "generated_tokens": 1073,
-                        "tokens_per_second": 28.83756036066892,
+                        "tokens_per_second": 28.14701387332999,
                         "output": "To determine how many **functional products** remain in the warehouse, we follow these steps:\n\n---\n\n### **Step 1: Total Products**\nThe warehouse initially contains **120 products**.\n\n---\n\n### **Step 2: Defective Products**\n25% of the products are defective:\n$$\n\\text{Defective} = 0.25 \\times 120 = 30\n$$\n\nSo, there are **30 defective products**.\n\n---\n\n### **Step 3: Repaired Defective Products**\nOne-third of the defective products are repaired:\n$$\n\\text{Repaired} = \\frac{1}{3} \\times 30 = 10\n$$\n\nThese 10 products become **functional** after repair.\n\n---\n\n### **Step 4: Remaining Defective Products**\nAfter repair, the remaining defective products are:\n$$\n30 - 10 = 20\n$$\n\nAll of these **20 defective products** are then **removed** from the warehouse.\n\n---\n\n### **Step 5: Functional Products Remaining**\n- Original functional products: $120 - 30 = 90$\n- Repaired products (now functional): $10$\n- Total functional products remaining: $90 + 10 = 100$\n\nThe 20 defective products were removed, so they do not contribute to the final count.\n\n---\n\n### ✅ Final Answer:\n$$\n\\boxed{100}\n$$"
                     },
                     "evaluation": {
-                        "score": 0.0,
-                        "passed": false
+                        "score": 1.0,
+                        "passed": true
                     }
                 }
             }
