@@ -1,5 +1,24 @@
-# Python
+# Virtual environments
+.mini-kiwi-venv/
+.extraction-venv/
+.venv/
+venv/
+
+# Environment variables and API keys
+.env
+.env.*
+!.env.example
+
+# Python cache
 __pycache__/
 *.py[cod]
-.venv/
+
+# Testing
 .pytest_cache/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
