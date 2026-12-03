@@ -17,5 +17,4 @@ def extract_customer_loan_data(message: str) -> CustomerLoanRequest:
     options = {"temperature": 0}
     result = communicate(system_message, user_message, response_format, options)
     validated_result = validate_loan_request(result)
-    return validated_result
-
+    return validated_result 
