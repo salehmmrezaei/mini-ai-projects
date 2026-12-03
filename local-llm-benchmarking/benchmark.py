@@ -2,7 +2,7 @@ from llm_client import communicate
 import tasks
 import time
 from evaluator import Evaluator
-from reporter import report
+from reporter import Reporter
 
 
 class Benchmark:
@@ -10,6 +10,7 @@ class Benchmark:
         self.model_a = model_a
         self.model_b = model_b
         self.evaluator = Evaluator()
+        self.reporter = Reporter()
 
     def run_single_task(self, task_name, response_format=None, temperature=0.0):
         system_prompt = getattr(tasks, f"{task_name}_system")
@@ -32,7 +33,7 @@ class Benchmark:
         )
 
         evaluation = self.evaluator.evaluate(task_name, response_a, response_b)
-        report(task_name, self.model_a, self.model_b, response_a, response_b, evaluation)
+        self.reporter.report(task_name, self.model_a, self.model_b, response_a, response_b, evaluation)
 
         return {
             "task": task_name,
@@ -42,14 +43,32 @@ class Benchmark:
         }
 
     def run_benchmark(self, temperature=0.0):
+
         results = []
+
         for task_name in tasks.TASK_NAMES:
-            # Enforce JSON output specifically for the extraction task
+
             fmt = "json" if task_name == "extraction" else None
+
             result = self.run_single_task(
                 task_name=task_name,
                 response_format=fmt,
                 temperature=temperature,
             )
+
             results.append(result)
+
+        summary = self.reporter.report_summary(
+            results,
+            self.model_a,
+            self.model_b
+        )
+
+        self.reporter.export_json(
+            results,
+            summary,
+            self.model_a,
+            self.model_b
+        )
+
         return results
