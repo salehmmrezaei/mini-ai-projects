@@ -1,3 +1,3 @@
 MODEL_A_NAME = 'llama3.2'
 MODEL_B_NAME = 'qwen3:4b'
-TEMPRATURE = 0
+TEMPERATURE = 0

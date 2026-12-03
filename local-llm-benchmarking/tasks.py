@@ -118,3 +118,34 @@ USER_PROMPTS = [
     question_answering_user,
     reasoning_user
 ]
+
+
+# Expected outputs (ground truth)
+
+EXPECTED_OUTPUTS = {
+    "summarization": [
+        "The company introduced a four-day workweek for six months.",
+        "Employee productivity increased by 15%.",
+        "Operational costs decreased by 8%.",
+        "Employee satisfaction improved.",
+        "The company made the four-day workweek permanent."
+    ],
+
+    "extraction": {
+        "name": "Daniel",
+        "age": 29,
+        "occupation": "software engineer",
+        "city": "Berlin",
+        "skills": ["Python", "Docker", "PostgreSQL"]
+    },
+
+    "classification": "Negative",
+
+    "question_answering": [
+        "Engineering",
+        "Sarah",
+        "Insufficient information"
+    ],
+
+    "reasoning": 100
+}

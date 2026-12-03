@@ -1,22 +1,187 @@
-def report(task_name, model_a, model_b, response_a, response_b, evaluation):
-    def extract_metrics(resp):
-        total_sec = resp.total_duration / 1e9
-        load_sec = resp.load_duration / 1e9
-        gen_sec = resp.eval_duration / 1e9
-        tok_per_sec = resp.eval_count / gen_sec if gen_sec > 0 else 0.0
-        return total_sec, load_sec, tok_per_sec, resp.message.content.strip()
+import json
+from pathlib import Path
+from statistics import mean
 
-    tot_a, load_a, tps_a, text_a = extract_metrics(response_a)
-    tot_b, load_b, tps_b, text_b = extract_metrics(response_b)
 
-    eval_a = evaluation["model_a"]
-    eval_b = evaluation["model_b"]
+class Reporter:
 
-    print(f"\n{'='*60}")
-    print(f"TASK: {task_name.upper()}")
-    print(f"{'='*60}")
-    print(f"{model_a:<22} | Total: {tot_a:.2f}s (Load: {load_a:.2f}s) | {tps_a:.1f} tok/s | Pass: {eval_a['passed']} ({eval_a['note']})")
-    print(f"{model_b:<22} | Total: {tot_b:.2f}s (Load: {load_b:.2f}s) | {tps_b:.1f} tok/s | Pass: {eval_b['passed']} ({eval_b['note']})")
-    print(f"{'-'*60}")
-    print(f"[{model_a} Output]:\n{text_a}\n")
-    print(f"[{model_b} Output]:\n{text_b}")
+    @staticmethod
+    def extract_metrics(response):
+
+        total_sec = (response.total_duration or 0) / 1e9
+        load_sec = (response.load_duration or 0) / 1e9
+        gen_sec = (response.eval_duration or 0) / 1e9
+
+        token_count = response.eval_count or 0
+
+        tokens_per_second = (
+            token_count / gen_sec if gen_sec > 0 else None
+        )
+
+        return {
+            "total_duration": total_sec,
+            "load_duration": load_sec,
+            "generation_duration": gen_sec,
+            "prompt_tokens": response.prompt_eval_count,
+            "generated_tokens": response.eval_count,
+            "tokens_per_second": tokens_per_second,
+            "output": response.message.content.strip()
+        }
+
+    def report(
+        self,
+        task_name,
+        model_a,
+        model_b,
+        response_a,
+        response_b,
+        evaluation
+    ):
+
+        print(f"\n{'=' * 60}")
+        print(f"TASK: {task_name.upper()}")
+        print(f"{'=' * 60}")
+
+        models = [
+            (model_a, response_a, evaluation["model_a"]),
+            (model_b, response_b, evaluation["model_b"])
+        ]
+
+        for model_name, response, result in models:
+
+            metrics = self.extract_metrics(response)
+
+            tps = metrics["tokens_per_second"]
+            tps_text = f"{tps:.2f}" if tps is not None else "N/A"
+
+            print(f"\nModel: {model_name}")
+            print(f"Total time: {metrics['total_duration']:.2f}s")
+            print(f"Load time: {metrics['load_duration']:.2f}s")
+            print(f"Generation time: {metrics['generation_duration']:.2f}s")
+            print(f"Generated tokens: {metrics['generated_tokens']}")
+            print(f"Tokens per second: {tps_text}")
+            print(f"Quality score: {result['score']:.2%}")
+            print(f"Passed: {result['passed']}")
+            print(f"\nOutput:\n{metrics['output']}")
+            print("-" * 60)
+
+    def report_summary(self, results, model_a, model_b):
+
+        if not results:
+            raise ValueError("No benchmark results available.")
+
+        summary = {}
+
+        models = [
+            (model_a, "response_a", "model_a"),
+            (model_b, "response_b", "model_b")
+        ]
+
+        for model_name, response_key, evaluation_key in models:
+
+            metrics = [
+                self.extract_metrics(result[response_key])
+                for result in results
+            ]
+
+            evaluations = [
+                result["evaluation"][evaluation_key]
+                for result in results
+            ]
+
+            valid_throughputs = [
+                metric["tokens_per_second"]
+                for metric in metrics
+                if metric["tokens_per_second"] is not None
+            ]
+
+            passed_tasks = sum(
+                evaluation["passed"]
+                for evaluation in evaluations
+            )
+
+            summary[model_name] = {
+                "total_tasks": len(results),
+                "passed_tasks": passed_tasks,
+                "pass_rate": passed_tasks / len(results),
+                "average_score": mean(
+                    evaluation["score"]
+                    for evaluation in evaluations
+                ),
+                "average_duration": mean(
+                    metric["total_duration"]
+                    for metric in metrics
+                ),
+                "average_load_duration": mean(
+                    metric["load_duration"]
+                    for metric in metrics
+                ),
+                "average_tokens_per_second": (
+                    mean(valid_throughputs)
+                    if valid_throughputs else None
+                )
+            }
+
+        print(f"\n{'=' * 60}")
+        print("FINAL BENCHMARK SUMMARY")
+        print(f"{'=' * 60}")
+
+        for model_name, metrics in summary.items():
+
+            tps = metrics["average_tokens_per_second"]
+            tps_text = f"{tps:.2f}" if tps is not None else "N/A"
+
+            print(f"\nModel: {model_name}")
+            print(f"Total tasks: {metrics['total_tasks']}")
+            print(f"Passed tasks: {metrics['passed_tasks']}")
+            print(f"Pass rate: {metrics['pass_rate']:.2%}")
+            print(f"Average quality: {metrics['average_score']:.2%}")
+            print(f"Average duration: {metrics['average_duration']:.2f}s")
+            print(f"Average load time: {metrics['average_load_duration']:.2f}s")
+            print(f"Average tokens/sec: {tps_text}")
+
+        return summary
+
+    def export_json(
+        self,
+        results,
+        summary,
+        model_a,
+        model_b,
+        output_path="reports/benchmark_results.json"
+    ):
+
+        report = {
+            "summary": summary,
+            "tasks": []
+        }
+
+        for result in results:
+
+            report["tasks"].append({
+                "task_name": result["task"],
+                "models": {
+                    model_a: {
+                        "metrics": self.extract_metrics(
+                            result["response_a"]
+                        ),
+                        "evaluation": result["evaluation"]["model_a"]
+                    },
+                    model_b: {
+                        "metrics": self.extract_metrics(
+                            result["response_b"]
+                        ),
+                        "evaluation": result["evaluation"]["model_b"]
+                    }
+                }
+            })
+
+        path = Path(output_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+        with path.open("w", encoding="utf-8") as file:
+            json.dump(report, file, indent=4, ensure_ascii=False)
+
+        print(f"\nReport saved to: {path}")
+
+        return path
