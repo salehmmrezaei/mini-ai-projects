@@ -177,6 +177,8 @@ class Reporter:
             })
 
         path = Path(output_path)
+        if not path.is_absolute():
+            path = Path(__file__).resolve().parent / path
         path.parent.mkdir(parents=True, exist_ok=True)
 
         with path.open("w", encoding="utf-8") as file:
