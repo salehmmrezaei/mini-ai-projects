@@ -1,6 +1,6 @@
 from llm_client import communicate
 import tasks
-import time
+from resource_monitor import ResourceMonitor
 from evaluator import Evaluator
 from reporter import Reporter
 
@@ -16,29 +16,37 @@ class Benchmark:
         system_prompt = getattr(tasks, f"{task_name}_system")
         user_prompt = getattr(tasks, f"{task_name}_user")
 
-        response_a = communicate(
-            model_name=self.model_a,
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            response_format=response_format,
-            temperature=temperature,
-        )
+        with ResourceMonitor() as monitor_a:
+            response_a = communicate(
+                model_name=self.model_a,
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                response_format=response_format,
+                temperature=temperature,
+            )
 
-        response_b = communicate(
-            model_name=self.model_b,
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            response_format=response_format,
-            temperature=temperature,
-        )
+        with ResourceMonitor() as monitor_b:
+            response_b = communicate(
+                model_name=self.model_b,
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                response_format=response_format,
+                temperature=temperature,
+            )
 
         evaluation = self.evaluator.evaluate(task_name, response_a, response_b)
-        self.reporter.report(task_name, self.model_a, self.model_b, response_a, response_b, evaluation)
+        self.reporter.report(
+            task_name, self.model_a, self.model_b,
+            response_a, response_b, evaluation,
+            monitor_a.metrics, monitor_b.metrics,
+        )
 
         return {
             "task": task_name,
             "response_a": response_a,
             "response_b": response_b,
+            "resources_a": monitor_a.metrics,
+            "resources_b": monitor_b.metrics,
             "evaluation": evaluation,
         }
 

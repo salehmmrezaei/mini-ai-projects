@@ -5,18 +5,26 @@
             "passed_tasks": 2,
             "pass_rate": 0.4,
             "average_score": 0.8533333333333334,
-            "average_duration": 5.4462472334,
-            "average_load_duration": 3.0904555668,
-            "average_tokens_per_second": 45.58184675750092
+            "average_duration": 5.4580625002000005,
+            "average_load_duration": 3.2422383672,
+            "mean_task_average_cpu_percent": 24.82,
+            "average_baseline_ram_mib": 7486.824,
+            "max_peak_ram_mib": 7541.22,
+            "average_peak_ram_increase_mib": 0.718,
+            "average_tokens_per_second": 44.60158897365142
         },
         "qwen3:4b": {
             "total_tasks": 5,
             "passed_tasks": 5,
             "pass_rate": 1.0,
             "average_score": 1.0,
-            "average_duration": 36.4314369162,
-            "average_load_duration": 3.8897315748,
-            "average_tokens_per_second": 28.558304478580535
+            "average_duration": 35.1232445916,
+            "average_load_duration": 3.2586928166,
+            "mean_task_average_cpu_percent": 18.2,
+            "average_baseline_ram_mib": 7234.2119999999995,
+            "max_peak_ram_mib": 7599.41,
+            "average_peak_ram_increase_mib": 342.582,
+            "average_tokens_per_second": 28.758883260893406
         }
     },
     "tasks": [
@@ -25,13 +33,19 @@
             "models": {
                 "llama3.2": {
                     "metrics": {
-                        "total_duration": 6.894366292,
-                        "load_duration": 5.012367,
-                        "generation_duration": 1.347028,
+                        "total_duration": 5.948197,
+                        "load_duration": 4.0988585,
+                        "generation_duration": 1.302555,
                         "prompt_tokens": 123,
                         "generated_tokens": 50,
-                        "tokens_per_second": 37.11875328500967,
+                        "tokens_per_second": 38.38609502093962,
                         "output": "A software company conducted a six-month trial of a four-day workweek, resulting in increased employee productivity by 15% and reduced operational costs by 8%. The trial's positive outcomes led to the company making the four-day workweek permanent."
+                    },
+                    "resources": {
+                        "average_cpu_percent": 38.9,
+                        "baseline_ram_mib": 7531.17,
+                        "peak_ram_mib": 7534.67,
+                        "peak_ram_increase_mib": 3.5
                     },
                     "evaluation": {
                         "score": 0.8,
@@ -48,13 +62,19 @@
                 },
                 "qwen3:4b": {
                     "metrics": {
-                        "total_duration": 18.691081166,
-                        "load_duration": 4.59175975,
-                        "generation_duration": 13.591588,
+                        "total_duration": 17.782248875,
+                        "load_duration": 3.4795845,
+                        "generation_duration": 13.76868,
                         "prompt_tokens": 114,
                         "generated_tokens": 400,
-                        "tokens_per_second": 29.42996800668178,
+                        "tokens_per_second": 29.05144138726443,
                         "output": "A software company implemented a six-month trial of a four-day workweek, which boosted productivity by 15% and reduced operational costs by 8% while improving employee satisfaction. Based on these results, the company made the four-day workweek permanent."
+                    },
+                    "resources": {
+                        "average_cpu_percent": 23.7,
+                        "baseline_ram_mib": 7309.19,
+                        "peak_ram_mib": 7547.41,
+                        "peak_ram_increase_mib": 238.22
                     },
                     "evaluation": {
                         "score": 1.0,
@@ -77,13 +97,19 @@
             "models": {
                 "llama3.2": {
                     "metrics": {
-                        "total_duration": 4.189531042,
-                        "load_duration": 2.42327325,
-                        "generation_duration": 1.293433,
+                        "total_duration": 4.1922125,
+                        "load_duration": 2.423159209,
+                        "generation_duration": 1.297354,
                         "prompt_tokens": 133,
                         "generated_tokens": 52,
-                        "tokens_per_second": 40.203087442488325,
+                        "tokens_per_second": 40.081581434211486,
                         "output": "{\n    \"name\": \"Daniel\",\n    \"age\": null,\n    \"occupation\": \"software engineer\",\n    \"city\": \"Berlin\",\n    \"skills\": [\n        \"Python\",\n        \"Docker\",\n        \"PostgreSQL\"\n    ]\n}"
+                    },
+                    "resources": {
+                        "average_cpu_percent": 21.3,
+                        "baseline_ram_mib": 7389.33,
+                        "peak_ram_mib": 7389.33,
+                        "peak_ram_increase_mib": 0.0
                     },
                     "evaluation": {
                         "score": 0.8,
@@ -95,13 +121,19 @@
                 },
                 "qwen3:4b": {
                     "metrics": {
-                        "total_duration": 73.458071458,
-                        "load_duration": 2.58722,
-                        "generation_duration": 70.358011,
+                        "total_duration": 70.588511375,
+                        "load_duration": 2.844446917,
+                        "generation_duration": 67.188085,
                         "prompt_tokens": 124,
                         "generated_tokens": 1905,
-                        "tokens_per_second": 27.075808041247782,
+                        "tokens_per_second": 28.35324150107865,
                         "output": "{\"name\": \"Daniel\", \"age\": 29, \"occupation\": \"software engineer\", \"city\": \"Berlin\", \"skills\": [\"Python\", \"Docker\", \"PostgreSQL\"]}"
+                    },
+                    "resources": {
+                        "average_cpu_percent": 8.4,
+                        "baseline_ram_mib": 7058.61,
+                        "peak_ram_mib": 7599.41,
+                        "peak_ram_increase_mib": 540.8
                     },
                     "evaluation": {
                         "score": 1.0,
@@ -118,13 +150,19 @@
             "models": {
                 "llama3.2": {
                     "metrics": {
-                        "total_duration": 3.001716541,
-                        "load_duration": 2.681097208,
-                        "generation_duration": 0.026163,
+                        "total_duration": 3.612844167,
+                        "load_duration": 3.265955959,
+                        "generation_duration": 0.030448,
                         "prompt_tokens": 83,
                         "generated_tokens": 2,
-                        "tokens_per_second": 76.44383289378129,
+                        "tokens_per_second": 65.68575932737782,
                         "output": "Negative"
+                    },
+                    "resources": {
+                        "average_cpu_percent": 41.6,
+                        "baseline_ram_mib": 7541.12,
+                        "peak_ram_mib": 7541.22,
+                        "peak_ram_increase_mib": 0.09
                     },
                     "evaluation": {
                         "score": 1.0,
@@ -133,13 +171,19 @@
                 },
                 "qwen3:4b": {
                     "metrics": {
-                        "total_duration": 24.21836975,
-                        "load_duration": 3.120557083,
-                        "generation_duration": 20.71955,
+                        "total_duration": 25.403644333,
+                        "load_duration": 3.439064833,
+                        "generation_duration": 21.52937,
                         "prompt_tokens": 73,
                         "generated_tokens": 605,
-                        "tokens_per_second": 29.19947585734246,
+                        "tokens_per_second": 28.101147409329673,
                         "output": "Negative"
+                    },
+                    "resources": {
+                        "average_cpu_percent": 29.0,
+                        "baseline_ram_mib": 7449.44,
+                        "peak_ram_mib": 7595.58,
+                        "peak_ram_increase_mib": 146.14
                     },
                     "evaluation": {
                         "score": 1.0,
@@ -153,13 +197,19 @@
             "models": {
                 "llama3.2": {
                     "metrics": {
-                        "total_duration": 4.485239542,
-                        "load_duration": 2.675566167,
-                        "generation_duration": 1.41622,
+                        "total_duration": 5.872043584,
+                        "load_duration": 4.009571709,
+                        "generation_duration": 1.430658,
                         "prompt_tokens": 124,
                         "generated_tokens": 56,
-                        "tokens_per_second": 39.54187908658259,
+                        "tokens_per_second": 39.14282798544446,
                         "output": "Here are the answers based on the provided context:\n\n1. Marketing has the most employees with 15 employees.\n2. The Engineering department is managed by Sarah.\n3. Insufficient information: The context only mentions the department heads, but it does not mention who manages Finance."
+                    },
+                    "resources": {
+                        "average_cpu_percent": 15.9,
+                        "baseline_ram_mib": 7530.69,
+                        "peak_ram_mib": 7530.69,
+                        "peak_ram_increase_mib": 0.0
                     },
                     "evaluation": {
                         "score": 0.6666666666666666,
@@ -169,13 +219,19 @@
                 },
                 "qwen3:4b": {
                     "metrics": {
-                        "total_duration": 20.927722791,
-                        "load_duration": 2.843816333,
-                        "generation_duration": 17.55401,
+                        "total_duration": 21.76603425,
+                        "load_duration": 3.943995833,
+                        "generation_duration": 17.294133,
                         "prompt_tokens": 117,
                         "generated_tokens": 508,
-                        "tokens_per_second": 28.93925661430066,
+                        "tokens_per_second": 29.374123582835868,
                         "output": "1. Engineering  \n2. Sarah  \n3. Insufficient information"
+                    },
+                    "resources": {
+                        "average_cpu_percent": 14.2,
+                        "baseline_ram_mib": 7255.91,
+                        "peak_ram_mib": 7582.12,
+                        "peak_ram_increase_mib": 326.22
                     },
                     "evaluation": {
                         "score": 1.0,
@@ -190,13 +246,19 @@
             "models": {
                 "llama3.2": {
                     "metrics": {
-                        "total_duration": 8.66038275,
-                        "load_duration": 2.659974209,
-                        "generation_duration": 5.693365,
+                        "total_duration": 7.66501525,
+                        "load_duration": 2.413646459,
+                        "generation_duration": 4.960757,
                         "prompt_tokens": 90,
                         "generated_tokens": 197,
-                        "tokens_per_second": 34.60168107964271,
+                        "tokens_per_second": 39.711681100283684,
                         "output": "To solve this problem, let's break it down step by step:\n\n1. 25% of the products are defective, so the number of defective products is:\n   25% of 120 = 0.25 x 120 = 30\n\n2. One-third of the defective products are repaired, so the number of repaired products is:\n   1/3 of 30 = 10\n\n3. The remaining defective products are removed, so the number of remaining defective products is:\n   30 - 10 = 20\n\n4. Since the remaining defective products are removed, the number of functional products remains the same as the original number of products minus the number of defective products:\n   120 - 30 = 90\n\nHowever, we need to consider that 10 products were repaired, so they are now functional. Therefore, the total number of functional products is:\n   90 + 10 = 100\n\nFinal answer: 100"
+                    },
+                    "resources": {
+                        "average_cpu_percent": 6.4,
+                        "baseline_ram_mib": 7441.81,
+                        "peak_ram_mib": 7441.81,
+                        "peak_ram_increase_mib": 0.0
                     },
                     "evaluation": {
                         "score": 1.0,
@@ -205,13 +267,19 @@
                 },
                 "qwen3:4b": {
                     "metrics": {
-                        "total_duration": 44.861939416,
-                        "load_duration": 6.305304708,
-                        "generation_duration": 38.121273,
+                        "total_duration": 40.075784125,
+                        "load_duration": 2.586372,
+                        "generation_duration": 37.109457,
                         "prompt_tokens": 83,
                         "generated_tokens": 1073,
-                        "tokens_per_second": 28.14701387332999,
+                        "tokens_per_second": 28.9144624239584,
                         "output": "To determine how many **functional products** remain in the warehouse, we follow these steps:\n\n---\n\n### **Step 1: Total Products**\nThe warehouse initially contains **120 products**.\n\n---\n\n### **Step 2: Defective Products**\n25% of the products are defective:\n$$\n\\text{Defective} = 0.25 \\times 120 = 30\n$$\n\nSo, there are **30 defective products**.\n\n---\n\n### **Step 3: Repaired Defective Products**\nOne-third of the defective products are repaired:\n$$\n\\text{Repaired} = \\frac{1}{3} \\times 30 = 10\n$$\n\nThese 10 products become **functional** after repair.\n\n---\n\n### **Step 4: Remaining Defective Products**\nAfter repair, the remaining defective products are:\n$$\n30 - 10 = 20\n$$\n\nAll of these **20 defective products** are then **removed** from the warehouse.\n\n---\n\n### **Step 5: Functional Products Remaining**\n- Original functional products: $120 - 30 = 90$\n- Repaired products (now functional): $10$\n- Total functional products remaining: $90 + 10 = 100$\n\nThe 20 defective products were removed, so they do not contribute to the final count.\n\n---\n\n### ✅ Final Answer:\n$$\n\\boxed{100}\n$$"
+                    },
+                    "resources": {
+                        "average_cpu_percent": 15.7,
+                        "baseline_ram_mib": 7097.91,
+                        "peak_ram_mib": 7559.44,
+                        "peak_ram_increase_mib": 461.53
                     },
                     "evaluation": {
                         "score": 1.0,
