@@ -35,7 +35,9 @@ class Reporter:
         model_b,
         response_a,
         response_b,
-        evaluation
+        evaluation,
+        resources_a,
+        resources_b,
     ):
 
         print(f"\n{'=' * 60}")
@@ -43,11 +45,11 @@ class Reporter:
         print(f"{'=' * 60}")
 
         models = [
-            (model_a, response_a, evaluation["model_a"]),
-            (model_b, response_b, evaluation["model_b"])
+            (model_a, response_a, evaluation["model_a"], resources_a),
+            (model_b, response_b, evaluation["model_b"], resources_b)
         ]
 
-        for model_name, response, result in models:
+        for model_name, response, result, resources in models:
 
             metrics = self.extract_metrics(response)
 
@@ -60,6 +62,10 @@ class Reporter:
             print(f"Generation time: {metrics['generation_duration']:.2f}s")
             print(f"Generated tokens: {metrics['generated_tokens']}")
             print(f"Tokens per second: {tps_text}")
+            print(f"Average system CPU: {resources['average_cpu_percent']:.2f}%")
+            print(f"Baseline system RAM: {resources['baseline_ram_mib']:.2f} MiB")
+            print(f"Peak system RAM: {resources['peak_ram_mib']:.2f} MiB")
+            print(f"Peak system RAM increase: {resources['peak_ram_increase_mib']:.2f} MiB")
             print(f"Quality score: {result['score']:.2%}")
             print(f"Passed: {result['passed']}")
             print(f"\nOutput:\n{metrics['output']}")
@@ -73,11 +79,11 @@ class Reporter:
         summary = {}
 
         models = [
-            (model_a, "response_a", "model_a"),
-            (model_b, "response_b", "model_b")
+            (model_a, "response_a", "model_a", "resources_a"),
+            (model_b, "response_b", "model_b", "resources_b")
         ]
 
-        for model_name, response_key, evaluation_key in models:
+        for model_name, response_key, evaluation_key, resource_key in models:
 
             metrics = [
                 self.extract_metrics(result[response_key])
@@ -88,6 +94,8 @@ class Reporter:
                 result["evaluation"][evaluation_key]
                 for result in results
             ]
+
+            resources = [result[resource_key] for result in results]
 
             valid_throughputs = [
                 metric["tokens_per_second"]
@@ -116,6 +124,18 @@ class Reporter:
                     metric["load_duration"]
                     for metric in metrics
                 ),
+                "mean_task_average_cpu_percent": mean(
+                    item["average_cpu_percent"] for item in resources
+                ),
+                "average_baseline_ram_mib": mean(
+                    item["baseline_ram_mib"] for item in resources
+                ),
+                "max_peak_ram_mib": max(
+                    item["peak_ram_mib"] for item in resources
+                ),
+                "average_peak_ram_increase_mib": mean(
+                    item["peak_ram_increase_mib"] for item in resources
+                ),
                 "average_tokens_per_second": (
                     mean(valid_throughputs)
                     if valid_throughputs else None
@@ -139,6 +159,10 @@ class Reporter:
             print(f"Average duration: {metrics['average_duration']:.2f}s")
             print(f"Average load time: {metrics['average_load_duration']:.2f}s")
             print(f"Average tokens/sec: {tps_text}")
+            print(f"Mean task average system CPU: {metrics['mean_task_average_cpu_percent']:.2f}%")
+            print(f"Average baseline system RAM: {metrics['average_baseline_ram_mib']:.2f} MiB")
+            print(f"Maximum peak system RAM: {metrics['max_peak_ram_mib']:.2f} MiB")
+            print(f"Average peak system RAM increase: {metrics['average_peak_ram_increase_mib']:.2f} MiB")
 
         return summary
 
@@ -165,12 +189,14 @@ class Reporter:
                         "metrics": self.extract_metrics(
                             result["response_a"]
                         ),
+                        "resources": result["resources_a"],
                         "evaluation": result["evaluation"]["model_a"]
                     },
                     model_b: {
                         "metrics": self.extract_metrics(
                             result["response_b"]
                         ),
+                        "resources": result["resources_b"],
                         "evaluation": result["evaluation"]["model_b"]
                     }
                 }
