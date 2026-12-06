@@ -1,4 +1,6 @@
+
 from collections import defaultdict
+
 from document_loader import DocumentLoader
 from document_inspector import DocumentInspector
 from ocr_processor import OCRProcessor
@@ -7,6 +9,7 @@ from table_extractor import TableExtractor
 
 
 class Orchestrator:
+
     def __init__(self):
         self.loader = DocumentLoader()
         self.inspector = DocumentInspector()
@@ -14,45 +17,154 @@ class Orchestrator:
         self.text_extractor = NativeTextProcessor()
         self.table_extractor = TableExtractor()
 
+    def needs_ocr(self, text: str) -> bool:
+        clean_text = "".join(text.split())
+        return len(clean_text) < 50
+
     def process_document(self, file_path: str) -> list[dict]:
+
         with self.loader.load_pdf(file_path) as doc:
+
+            # 1. Inspect document
             inspection = self.inspector.inspect_document(doc)
 
-        pages_by_type = defaultdict(list)
+            # 2. Group pages by classification
+            pages_by_type = defaultdict(list)
 
-        for page in inspection:
-            pages_by_type[page["page_type"]].append(page)
+            for page in inspection:
+                pages_by_type[page["page_type"]].append(page)
 
-        native_pages = [
-            doc[e["page_number"] - 1]
-            for e in pages_by_type["native"]
-        ]
+            # 3. Prepare page objects
+            native_pages = [
+                doc[e["page_number"] - 1]
+                for e in pages_by_type["native"]
+            ]
 
-        mixed_pages = [
-            doc[e["page_number"] - 1]
-            for e in pages_by_type["mixed"]
-        ]
+            mixed_pages = [
+                doc[e["page_number"] - 1]
+                for e in pages_by_type["mixed"]
+            ]
 
-        # Prepare pages
-        text_pages = native_pages + mixed_pages
+            scanned_pages = [
+                doc[e["page_number"] - 1]
+                for e in pages_by_type["scanned"]
+            ]
 
-        page_numbers = [page.number + 1 for page in text_pages]
+            uncertain_pages = [
+                doc[e["page_number"] - 1]
+                for e in pages_by_type["uncertain"]
+            ]
 
-        # Extract text and tables
-        native_results = self.text_extractor.process_pages(text_pages)
+            # 4. Native text extraction
+            text_pages = native_pages + mixed_pages
 
-        tables = self.table_extractor.process_pages(file_path, page_numbers)
-
-        # Index tables by page number
-        tables_by_page = {table["page_number"]: table for table in tables}
-
-        # Merge extraction results
-        for result in native_results:
-            result.update(
-                tables_by_page.get(result["page_number"], {})
+            native_results = self.text_extractor.process_pages(
+                text_pages
             )
 
-        return sorted(
-            native_results,
-            key=lambda result: result["page_number"]
-        )
+            # 5. Table extraction
+            table_pages = text_pages + uncertain_pages
+
+            page_numbers = [
+                page.number + 1
+                for page in table_pages
+            ]
+
+            tables = self.table_extractor.process_pages(
+                file_path, page_numbers
+            )
+
+            tables_by_page = {
+                table["page_number"]: table
+                for table in tables
+            }
+
+            # Merge native text and tables
+            for result in native_results:
+                result.update(
+                    tables_by_page.get(result["page_number"], {})
+                )
+
+            # 6. Scanned-page OCR
+            scanned_results = self.ocr.process_pages(
+                scanned_pages
+            )
+
+            # 7. Mixed-page OCR
+            mixed_ocr_results = self.ocr.process_pages(
+                mixed_pages
+            )
+
+            mixed_ocr_by_page = {
+                result["page_number"]: result
+                for result in mixed_ocr_results
+            }
+
+            for result in native_results:
+                page_number = result["page_number"]
+
+                if page_number in mixed_ocr_by_page:
+                    result["ocr_text"] = (
+                        mixed_ocr_by_page[page_number]["text"]
+                    )
+                    result["extraction_method"] = "mixed"
+
+            # 8. Uncertain-page processing
+            uncertain_results = (
+                self.text_extractor.process_pages(uncertain_pages)
+            )
+
+            for result in uncertain_results:
+                page_number = result["page_number"]
+
+                # Merge available tables
+                result.update(
+                    tables_by_page.get(page_number, {})
+                )
+
+                # Evaluate native text
+                if self.needs_ocr(result["text"]):
+
+                    page = doc[page_number - 1]
+
+                    ocr_result = self.ocr.process_single_page(page)
+
+                    if ocr_result["text"].strip():
+                        result["native_text"] = result["text"]
+                        result["text"] = ocr_result["text"]
+                        result["extraction_method"] = "ocr"
+                    else:
+                        result.setdefault(
+                            "warning",
+                            "OCR fallback returned no text"
+                        )
+
+            # 9. Empty-page handling
+            empty_results = []
+
+            for page in pages_by_type["empty"]:
+                result = {
+                    **page,
+                    "text": "",
+                    "extraction_method": "none",
+                    "table_count": 0,
+                    "tables": []
+                }
+
+                result.setdefault("warning", "Empty page")
+
+                empty_results.append(result)
+
+            # 10. Aggregate all extraction results
+            all_results = (
+                native_results
+                + scanned_results
+                + uncertain_results
+                + empty_results
+            )
+
+            # 11. Restore original document order
+            return sorted(
+                all_results,
+                key=lambda result: result["page_number"]
+            )
