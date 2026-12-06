@@ -6,7 +6,7 @@ from document_inspector import DocumentInspector
 from ocr_processor import OCRProcessor
 from text_extractor import NativeTextProcessor
 from table_extractor import TableExtractor
-
+from preprocess import TextPreprocessor
 
 class Orchestrator:
 
@@ -16,6 +16,7 @@ class Orchestrator:
         self.ocr = OCRProcessor()
         self.text_extractor = NativeTextProcessor()
         self.table_extractor = TableExtractor()
+        self.preprocessor = TextPreprocessor()
 
     def needs_ocr(self, text: str) -> bool:
         clean_text = "".join(text.split())
@@ -165,7 +166,10 @@ class Orchestrator:
             )
 
             # 11. Restore original document order
-            return sorted(
+            sorted_results = sorted(
                 all_results,
                 key=lambda result: result["page_number"]
             )
+
+            # 12. Preprocess extracted text
+            return self.preprocessor.process_pages(sorted_results)

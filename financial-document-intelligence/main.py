@@ -1,9 +1,20 @@
-from orchestrator import Orchestrator
 import json
+
+from orchestrator import Orchestrator
+from financial_entity_extractor import FinancialEntityExtractor
 
 
 orchestrator = Orchestrator()
+entity_extractor = FinancialEntityExtractor()
 
-results = orchestrator.process_document("test.pdf")
+pages = orchestrator.process_document("test.pdf")
 
-print(json.dumps(results, indent=4, ensure_ascii=False))
+financial_entities = entity_extractor.process_document(pages)
+
+result = {
+    "page_count": len(pages),
+    "financial_entities": financial_entities,
+    "pages": pages
+}
+
+print(json.dumps(result, indent=4, ensure_ascii=False))
