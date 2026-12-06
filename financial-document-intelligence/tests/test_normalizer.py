@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from normalizer import Normalizer
+from financial_document_intelligence.extraction.normalizer import Normalizer
 
 
 @pytest.mark.parametrize(

@@ -12,7 +12,32 @@ A local AI-powered application that converts financial PDF documents into struct
 
 ## Architecture
 
-![Financial Document Intelligence Architecture](architecture.png)
+![Financial Document Intelligence Architecture](docs/architecture.png)
+
+## Project Structure
+
+```text
+financial-document-intelligence/
+├── financial_document_intelligence/
+│   ├── __main__.py       # python -m entry point
+│   ├── cli.py            # Command-line interface and pipeline composition
+│   ├── config.py         # Local model defaults
+│   ├── schemas.py        # Shared document and evidence models
+│   ├── exporter.py       # JSON output
+│   ├── processing/       # PDF loading, inspection, text, tables, OCR, preprocessing
+│   ├── extraction/       # Rules, normalization, page extraction and merging
+│   ├── llm/              # Ollama client, classification and structured extraction
+│   └── validation/       # Evidence tracking and financial checks
+├── tests/                # Unit and PDF integration tests
+├── examples/             # Local sample PDFs
+├── docs/                 # Architecture diagram
+├── outputs/              # Existing example exports and local results
+├── main.py               # Direct CLI launcher
+└── pyproject.toml        # Dependencies, packaging, CLI entry point and pytest config
+```
+
+Application and test imports use the `financial_document_intelligence` package.
+Shared schemas remain at the package root so every processing stage uses the same models.
 
 ## Technology Stack
 
@@ -20,10 +45,11 @@ Python · Ollama (Qwen3 4B) · PyMuPDF · pdfplumber · Tesseract OCR · Pillow 
 
 ## How to Run
 
-From the repository root, install the Python dependencies:
+From the repository root, enter the project and install it with its test dependencies:
 
 ```bash
-pip install -r requirements.txt
+cd financial-document-intelligence
+python -m pip install -e ".[test]"
 ```
 
 Install [Ollama](https://ollama.com/) and [Tesseract OCR](https://tesseract-ocr.github.io/tessdoc/Installation.html) on your system. Ensure Ollama is running, then download the local model:
@@ -32,14 +58,25 @@ Install [Ollama](https://ollama.com/) and [Tesseract OCR](https://tesseract-ocr.
 ollama pull qwen3:4b
 ```
 
-Run the application with the included synthetic test invoice:
+Run the application with a local sample invoice in `examples/test.pdf`:
 
 ```bash
-cd financial-document-intelligence
-python main.py test.pdf -o result.json
+python -m financial_document_intelligence examples/test.pdf -o outputs/result.json
 ```
 
-The application saves the extracted financial data, source evidence and validation results in `result.json`. Once the model is downloaded, inference runs locally without a paid LLM API.
+The application saves the extracted financial data, source evidence and validation results in `outputs/result.json`. Once the model is downloaded, inference runs locally without a paid LLM API.
+
+## Tests
+
+From the repository root:
+
+```bash
+financial-document-intelligence/.venv/bin/python -m pytest financial-document-intelligence/tests
+```
+
+Pytest configures the package import path automatically. Tests use mocked LLM
+responses; Ollama does not need to be running. PDF integration tests use
+`examples/test.pdf` when present and require the relevant PDF/OCR dependencies.
 
 ## Example Result
 

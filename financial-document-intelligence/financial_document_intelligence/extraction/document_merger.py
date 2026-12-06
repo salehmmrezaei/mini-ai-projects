@@ -3,13 +3,13 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from schemas import (
+from financial_document_intelligence.schemas import (
     DOCUMENT_SCHEMAS,
     ExtractedField,
     InvoiceData
 )
 
-from llm_entity_extractor import FinancialData
+from financial_document_intelligence.llm.llm_entity_extractor import FinancialData
 
 
 class MergeIssue(BaseModel):

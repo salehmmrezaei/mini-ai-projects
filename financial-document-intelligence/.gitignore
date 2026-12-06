@@ -1,0 +1,7 @@
+# Local package builds and editable installation metadata
+build/
+dist/
+*.egg-info/
+
+# Keep the existing synthetic integration-test fixture versioned after its move.
+!examples/test.pdf

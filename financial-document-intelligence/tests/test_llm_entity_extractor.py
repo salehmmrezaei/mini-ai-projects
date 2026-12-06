@@ -3,8 +3,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from llm_entity_extractor import LLMEntityExtractor
-from schemas import InvoiceData
+from financial_document_intelligence.llm.llm_entity_extractor import LLMEntityExtractor
+from financial_document_intelligence.schemas import InvoiceData
 
 
 def test_invoice_extraction():

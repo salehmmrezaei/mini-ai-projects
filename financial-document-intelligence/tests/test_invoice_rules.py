@@ -5,9 +5,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from schemas import InvoiceData
-from invoice_rule_extractor import InvoiceRuleExtractor, reconcile_invoice
-from page_extractor import PageExtractor
+from financial_document_intelligence.schemas import InvoiceData
+from financial_document_intelligence.extraction.invoice_rule_extractor import InvoiceRuleExtractor, reconcile_invoice
+from financial_document_intelligence.extraction.page_extractor import PageExtractor
 
 
 def make_field(value, quote, page=1, source="text"):
@@ -123,9 +123,9 @@ def test_llm_failure_still_keeps_verified_rule_values():
 
 
 def test_synthetic_pdf_native_pages():
-    pdf = Path(__file__).resolve().parents[1] / "test.pdf"
+    pdf = Path(__file__).resolve().parents[1] / "examples" / "test.pdf"
     if not pdf.exists():
-        pytest.skip("Place the six-page synthetic invoice at project root as test.pdf.")
+        pytest.skip("Place the six-page synthetic invoice at examples/test.pdf.")
     import pymupdf
     import pdfplumber
     llm = Mock()

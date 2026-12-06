@@ -2,13 +2,13 @@
 from typing import Literal
 from pydantic import BaseModel, Field
 
-from schemas import ExtractedField, DOCUMENT_SCHEMAS, InvoiceData
-from invoice_rule_extractor import InvoiceRuleExtractor, HybridIssue, reconcile_invoice
-from llm_entity_extractor import (
+from financial_document_intelligence.schemas import ExtractedField, DOCUMENT_SCHEMAS, InvoiceData
+from financial_document_intelligence.extraction.invoice_rule_extractor import InvoiceRuleExtractor, HybridIssue, reconcile_invoice
+from financial_document_intelligence.llm.llm_entity_extractor import (
     LLMEntityExtractor, FinancialData, ExtractionDiagnostics, ExtractionIssue,
 )
-from evidence_tracker import EvidenceTracker, EvidenceIssue
-from document_merger import DocumentMerger, MergeIssue
+from financial_document_intelligence.validation.evidence_tracker import EvidenceTracker, EvidenceIssue
+from financial_document_intelligence.extraction.document_merger import DocumentMerger, MergeIssue
 
 
 class PageExtractionResult(BaseModel):

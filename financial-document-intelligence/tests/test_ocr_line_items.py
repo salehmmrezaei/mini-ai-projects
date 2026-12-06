@@ -3,11 +3,11 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
-from schemas import InvoiceData
-from normalizer import Normalizer
-from evidence_tracker import EvidenceTracker
-from invoice_rule_extractor import InvoiceRuleExtractor, reconcile_invoice
-from ocr_line_items import extract_ocr_items, has_invoice_rows
+from financial_document_intelligence.schemas import InvoiceData
+from financial_document_intelligence.extraction.normalizer import Normalizer
+from financial_document_intelligence.validation.evidence_tracker import EvidenceTracker
+from financial_document_intelligence.extraction.invoice_rule_extractor import InvoiceRuleExtractor, reconcile_invoice
+from financial_document_intelligence.extraction.ocr_line_items import extract_ocr_items, has_invoice_rows
 
 HEADER = 'Prices in EUR\nItem Description Qty Unit price Discount VAT Line total\n'
 ROWS = ('B06 Floor protection mat 4 £52,795 22% €211,00\n'
@@ -88,11 +88,11 @@ def test_real_scanned_pdf():
     import shutil
     if not shutil.which('tesseract'):
         pytest.skip('Tesseract not installed')
-    pdf = Path(__file__).resolve().parents[1] / 'test.pdf'
+    pdf = Path(__file__).resolve().parents[1] / 'examples' / 'test.pdf'
     if not pdf.exists():
-        pytest.skip('Synthetic test.pdf not available')
+        pytest.skip('Synthetic examples/test.pdf not available')
     import pymupdf
-    from ocr_processor import OCRProcessor
+    from financial_document_intelligence.processing.ocr_processor import OCRProcessor
     with pymupdf.open(pdf) as doc:
         if len(doc) != 6 or 'INV-2026-00482' not in doc[0].get_text():
             pytest.skip('Not the expected synthetic invoice')
@@ -106,7 +106,7 @@ def test_real_scanned_pdf():
 
 
 def test_layout_retry_preserves_primary(monkeypatch):
-    from ocr_processor import OCRProcessor
+    from financial_document_intelligence.processing.ocr_processor import OCRProcessor
     processor = OCRProcessor()
     processor.page_to_image = Mock(return_value=object())
     processor.preprocess_image = Mock(return_value=object())
