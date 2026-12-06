@@ -104,9 +104,9 @@ class Orchestrator:
                 page_number = result["page_number"]
 
                 if page_number in mixed_ocr_by_page:
-                    result["ocr_text"] = (
-                        mixed_ocr_by_page[page_number]["text"]
-                    )
+                    ocr_result = mixed_ocr_by_page[page_number]
+                    result["ocr_text"] = ocr_result["text"]
+                    result["ocr_confidence"] = ocr_result["ocr_confidence"]
                     result["extraction_method"] = "mixed"
 
             # 8. Uncertain-page processing
@@ -128,6 +128,7 @@ class Orchestrator:
                     page = doc[page_number - 1]
 
                     ocr_result = self.ocr.process_single_page(page)
+                    result["ocr_confidence"] = ocr_result["ocr_confidence"]
 
                     if ocr_result["text"].strip():
                         result["native_text"] = result["text"]
