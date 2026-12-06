@@ -1,0 +1,835 @@
+{
+  "schema_version": "1.0",
+  "source_file": "test.pdf",
+  "model": "qwen3:4b",
+  "status": "review_required",
+  "classification": {
+    "document_type": "invoice",
+    "reason": "The document is titled 'SYNTHETIC TEST INVOICE' and contains standard invoice elements including invoice number, invoice date, due date, supplier and customer details, payment terms, line items, and financial summary. It explicitly states 'Invoice' in the title and includes all key components of an invoice such as item descriptions, quantities, prices, discounts, VAT calculations, and payment terms. The document is labeled as 'Fictional data for software testing only. Not payable.' but this does not change its classification as an invoice since it contains all the structural and functional elements of an invoice."
+  },
+  "data": {
+    "invoice_number": {
+      "value": "INV-2026-00482",
+      "evidence": {
+        "page_number": 1,
+        "source": "text",
+        "quote": "Invoice number: INV-2026-00482"
+      }
+    },
+    "invoice_date": {
+      "value": "2026-11-05",
+      "evidence": {
+        "page_number": 1,
+        "source": "text",
+        "quote": "Invoice date: 05/11/2026"
+      }
+    },
+    "due_date": {
+      "value": "2026-12-05",
+      "evidence": {
+        "page_number": 1,
+        "source": "text",
+        "quote": "Due date: 05/12/2026"
+      }
+    },
+    "supplier": {
+      "value": "Fable Quay Office Systems Ltd.",
+      "evidence": {
+        "page_number": 1,
+        "source": "text",
+        "quote": "SUPPLIER\nFable Quay Office Systems Ltd."
+      }
+    },
+    "customer": {
+      "value": "Northstar Paperworks Studio Ltd.",
+      "evidence": {
+        "page_number": 1,
+        "source": "text",
+        "quote": "BILL TO / CUSTOMER\nNorthstar Paperworks Studio Ltd."
+      }
+    },
+    "currency": {
+      "value": "EUR",
+      "evidence": {
+        "page_number": 1,
+        "source": "text",
+        "quote": "Currency: EUR"
+      }
+    },
+    "subtotal": {
+      "value": "3718.50",
+      "evidence": {
+        "page_number": 5,
+        "source": "text",
+        "quote": "Net subtotal (taxable amount)\n€3.718,50"
+      }
+    },
+    "tax_rate": null,
+    "tax_amount": {
+      "value": "794.67",
+      "evidence": {
+        "page_number": 5,
+        "source": "text",
+        "quote": "Total VAT amount\n€794,67"
+      }
+    },
+    "total_amount": {
+      "value": "4513.17",
+      "evidence": {
+        "page_number": 5,
+        "source": "text",
+        "quote": "Grand total (including VAT)\n€4.513,17"
+      }
+    },
+    "amount_due": {
+      "value": "3013.17",
+      "evidence": {
+        "page_number": 5,
+        "source": "text",
+        "quote": "Outstanding balance\n€3.013,17"
+      }
+    },
+    "line_items": [
+      {
+        "item_code": {
+          "value": "A01",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "A01"
+          }
+        },
+        "description": {
+          "value": "Office task chair\nGraphite fabric, lumbar support",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "Office task chair\nGraphite fabric, lumbar support"
+          }
+        },
+        "quantity": {
+          "value": "4",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "4"
+          }
+        },
+        "unit_price": {
+          "value": "245.50",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "€245,50"
+          }
+        },
+        "discount": {
+          "value": "-40.00",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "-€40,00"
+          }
+        },
+        "tax_rate": {
+          "value": "22",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "22%"
+          }
+        },
+        "amount": {
+          "value": "942.00",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "€942,00"
+          }
+        }
+      },
+      {
+        "item_code": {
+          "value": "A02",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "A02"
+          }
+        },
+        "description": {
+          "value": "Modular desk frame\nPowder-coated steel, 160 cm",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "Modular desk frame\nPowder-coated steel, 160 cm"
+          }
+        },
+        "quantity": {
+          "value": "2",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "2"
+          }
+        },
+        "unit_price": {
+          "value": "625.25",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "€625,25"
+          }
+        },
+        "discount": null,
+        "tax_rate": {
+          "value": "22",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "22%"
+          }
+        },
+        "amount": {
+          "value": "1250.50",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "€1.250,50"
+          }
+        }
+      },
+      {
+        "item_code": {
+          "value": "A03",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "A03"
+          }
+        },
+        "description": {
+          "value": "LED desk lamp\nWarm white, dimmable",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "LED desk lamp\nWarm white, dimmable"
+          }
+        },
+        "quantity": {
+          "value": "6",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "6"
+          }
+        },
+        "unit_price": {
+          "value": "79.90",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "€79,90"
+          }
+        },
+        "discount": {
+          "value": "-19.40",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "-€19,40"
+          }
+        },
+        "tax_rate": {
+          "value": "22",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "22%"
+          }
+        },
+        "amount": {
+          "value": "460.00",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "€460,00"
+          }
+        }
+      },
+      {
+        "item_code": {
+          "value": "A04",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "A04"
+          }
+        },
+        "description": {
+          "value": "Acoustic wall panel\nRecycled fibre, charcoal",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "Acoustic wall panel\nRecycled fibre, charcoal"
+          }
+        },
+        "quantity": {
+          "value": "3",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "3"
+          }
+        },
+        "unit_price": {
+          "value": "180.00",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "€180,00"
+          }
+        },
+        "discount": {
+          "value": "0.00",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "€0,00"
+          }
+        },
+        "tax_rate": {
+          "value": "22",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "22%"
+          }
+        },
+        "amount": {
+          "value": "540.00",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "€540,00"
+          }
+        }
+      },
+      {
+        "item_code": {
+          "value": "A05",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "A05"
+          }
+        },
+        "description": {
+          "value": "Printed reference manual\nWorkplace planning, volume 1",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "Printed reference manual\nWorkplace planning, volume 1"
+          }
+        },
+        "quantity": {
+          "value": "5",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "5"
+          }
+        },
+        "unit_price": {
+          "value": "24.00",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "€24,00"
+          }
+        },
+        "discount": {
+          "value": "-10.00",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "-€10,00"
+          }
+        },
+        "tax_rate": {
+          "value": "10",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "10%"
+          }
+        },
+        "amount": {
+          "value": "110.00",
+          "evidence": {
+            "page_number": 2,
+            "source": "tables",
+            "quote": "€110,00"
+          }
+        }
+      },
+      {
+        "item_code": {
+          "value": "B06",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "B06"
+          }
+        },
+        "description": {
+          "value": "Floor protection mat",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "Floor protection mat"
+          }
+        },
+        "quantity": {
+          "value": "4",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "4"
+          }
+        },
+        "unit_price": {
+          "value": "52.75",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "€52,75"
+          }
+        },
+        "discount": null,
+        "tax_rate": {
+          "value": "22",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "22%"
+          }
+        },
+        "amount": {
+          "value": "211.00",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "€211,00"
+          }
+        }
+      },
+      {
+        "item_code": {
+          "value": "BO7",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "BO7"
+          }
+        },
+        "description": {
+          "value": "Cable management kit",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "Cable management kit"
+          }
+        },
+        "quantity": {
+          "value": "8",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "8"
+          }
+        },
+        "unit_price": {
+          "value": "15.50",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "€15,50"
+          }
+        },
+        "discount": {
+          "value": "-4.00",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "-€4,00"
+          }
+        },
+        "tax_rate": {
+          "value": "22",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "22%"
+          }
+        },
+        "amount": {
+          "value": "120.00",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "€120,00"
+          }
+        }
+      },
+      {
+        "item_code": {
+          "value": "BOs",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "BOs"
+          }
+        },
+        "description": {
+          "value": "Printed installation guide",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "Printed installation guide"
+          }
+        },
+        "quantity": {
+          "value": "10",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "10"
+          }
+        },
+        "unit_price": {
+          "value": "8.50",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "€8,50"
+          }
+        },
+        "discount": null,
+        "tax_rate": {
+          "value": "10",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "10%"
+          }
+        },
+        "amount": {
+          "value": "85.00",
+          "evidence": {
+            "page_number": 3,
+            "source": "text",
+            "quote": "€85,00"
+          }
+        }
+      }
+    ],
+    "subtotal_before_discounts": {
+      "value": "3791.90",
+      "evidence": {
+        "page_number": 5,
+        "source": "text",
+        "quote": "Subtotal before discounts\n€3.791,90"
+      }
+    },
+    "total_discount": {
+      "value": "-73.40",
+      "evidence": {
+        "page_number": 5,
+        "source": "text",
+        "quote": "Total discount\n-€73,40"
+      }
+    },
+    "amount_paid": {
+      "value": "1500.00",
+      "evidence": {
+        "page_number": 5,
+        "source": "text",
+        "quote": "Amount paid\n€1.500,00"
+      }
+    },
+    "tax_breakdown": [
+      {
+        "tax_rate": {
+          "value": "22",
+          "evidence": {
+            "page_number": 5,
+            "source": "tables",
+            "quote": "22%"
+          }
+        },
+        "taxable_amount": {
+          "value": "3523.50",
+          "evidence": {
+            "page_number": 5,
+            "source": "tables",
+            "quote": "€3.523,50"
+          }
+        },
+        "tax_amount": {
+          "value": "775.17",
+          "evidence": {
+            "page_number": 5,
+            "source": "tables",
+            "quote": "€775,17"
+          }
+        },
+        "total_amount": {
+          "value": "4298.67",
+          "evidence": {
+            "page_number": 5,
+            "source": "tables",
+            "quote": "€4.298,67"
+          }
+        }
+      },
+      {
+        "tax_rate": {
+          "value": "10",
+          "evidence": {
+            "page_number": 5,
+            "source": "tables",
+            "quote": "10%"
+          }
+        },
+        "taxable_amount": {
+          "value": "195.00",
+          "evidence": {
+            "page_number": 5,
+            "source": "tables",
+            "quote": "€195,00"
+          }
+        },
+        "tax_amount": {
+          "value": "19.50",
+          "evidence": {
+            "page_number": 5,
+            "source": "tables",
+            "quote": "€19,50"
+          }
+        },
+        "total_amount": {
+          "value": "214.50",
+          "evidence": {
+            "page_number": 5,
+            "source": "tables",
+            "quote": "€214,50"
+          }
+        }
+      }
+    ]
+  },
+  "validation": {
+    "status": "review_required",
+    "checks": [
+      {
+        "rule": "invoice_dates",
+        "status": "passed",
+        "message": "Dates are ordered.",
+        "expected": "on or after 2026-11-05",
+        "actual": "2026-12-05"
+      },
+      {
+        "rule": "subtotal_after_discount",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "3718.50",
+        "actual": "3718.50"
+      },
+      {
+        "rule": "grand_total",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "4513.17",
+        "actual": "4513.17"
+      },
+      {
+        "rule": "outstanding_balance",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "3013.17",
+        "actual": "3013.17"
+      },
+      {
+        "rule": "line_amount_sum",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "3718.50",
+        "actual": "3718.50"
+      },
+      {
+        "rule": "line_items[0].arithmetic",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "942.00",
+        "actual": "942.00"
+      },
+      {
+        "rule": "line_items[1].arithmetic",
+        "status": "skipped",
+        "message": "Required operands unavailable; no consistency conclusion.",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "rule": "line_items[2].arithmetic",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "460.00",
+        "actual": "460.00"
+      },
+      {
+        "rule": "line_items[3].arithmetic",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "540.00",
+        "actual": "540.00"
+      },
+      {
+        "rule": "line_items[4].arithmetic",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "110.00",
+        "actual": "110.00"
+      },
+      {
+        "rule": "line_items[5].arithmetic",
+        "status": "skipped",
+        "message": "Required operands unavailable; no consistency conclusion.",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "rule": "line_items[6].arithmetic",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "120.00",
+        "actual": "120.00"
+      },
+      {
+        "rule": "line_items[7].arithmetic",
+        "status": "skipped",
+        "message": "Required operands unavailable; no consistency conclusion.",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "rule": "gross_line_sum",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "3791.90",
+        "actual": "3791.90"
+      },
+      {
+        "rule": "line_discount_sum",
+        "status": "skipped",
+        "message": "Required operands unavailable; no consistency conclusion.",
+        "expected": null,
+        "actual": null
+      },
+      {
+        "rule": "tax_breakdown[0].vat",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "775.17",
+        "actual": "775.17"
+      },
+      {
+        "rule": "tax_breakdown[0].inclusive_total",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "4298.67",
+        "actual": "4298.67"
+      },
+      {
+        "rule": "tax_breakdown[1].vat",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "19.50",
+        "actual": "19.50"
+      },
+      {
+        "rule": "tax_breakdown[1].inclusive_total",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "214.50",
+        "actual": "214.50"
+      },
+      {
+        "rule": "vat_base_sum",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "3718.50",
+        "actual": "3718.50"
+      },
+      {
+        "rule": "vat_amount_sum",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "794.67",
+        "actual": "794.67"
+      },
+      {
+        "rule": "vat_inclusive_sum",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "4513.17",
+        "actual": "4513.17"
+      },
+      {
+        "rule": "vat_rate_10_line_base",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "195.00",
+        "actual": "195.00"
+      },
+      {
+        "rule": "vat_rate_22_line_base",
+        "status": "passed",
+        "message": "Values reconcile.",
+        "expected": "3523.50",
+        "actual": "3523.50"
+      }
+    ],
+    "missing_fields": [],
+    "review_reasons": [
+      "line_items[1]: discount not specified; line arithmetic not fully checked.",
+      "line_items[5]: discount not specified; line arithmetic not fully checked.",
+      "line_items[7]: discount not specified; line arithmetic not fully checked.",
+      "OCR content on pages [3, 4] requires source review; arithmetic cannot certify OCR accuracy."
+    ]
+  },
+  "summary": {
+    "total_pages": 6,
+    "processed_pages": 5,
+    "skipped_pages": 1,
+    "failed_pages": 0,
+    "failed_page_numbers": [],
+    "supported_fields": 74,
+    "extraction_issues": 6,
+    "evidence_issues": 3,
+    "merge_issues": 0,
+    "hybrid_issues": 19,
+    "financial_checks_passed": 20,
+    "financial_checks_failed": 0,
+    "financial_checks_skipped": 4
+  },
+  "policies": {
+    "day_first": true,
+    "blank_discount_is_zero": false,
+    "net_line_totals": true,
+    "simple_payroll": true,
+    "tolerance": "0.01",
+    "rounding_unit": "0.01"
+  }
+}
