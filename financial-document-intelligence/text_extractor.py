@@ -2,7 +2,6 @@ import pymupdf
 
 
 class NativeTextProcessor:
-
     def process_pages(self, pages: list[pymupdf.Page]) -> list[dict]:
         return [self.process_single_page(page) for page in pages]
 

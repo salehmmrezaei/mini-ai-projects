@@ -1,8 +1,8 @@
 import unicodedata
 import re
 
-class TextPreprocessor:
 
+class TextPreprocessor:
     def normalize_unicode(self, text: str) -> str:
         return unicodedata.normalize("NFKC", text)
 
