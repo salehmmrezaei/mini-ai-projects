@@ -5,8 +5,8 @@ from unittest.mock import Mock
 
 import pytest
 
-import main
-from exporter import JSONExporter
+from financial_document_intelligence import cli as main
+from financial_document_intelligence.exporter import JSONExporter
 
 
 def load(path):
@@ -90,8 +90,8 @@ def test_corrupt_document_error(tmp_path, monkeypatch):
 
 def fake_components():
     # Exercise the real validation implementation, with mocked processing stages.
-    from schemas import InvoiceData
-    from validator import FinancialValidator
+    from financial_document_intelligence.schemas import InvoiceData
+    from financial_document_intelligence.validation.validator import FinancialValidator
     def field(value, quote):
         return {"value": value, "evidence": {"page_number": 1, "source": "text", "quote": quote}}
     data = InvoiceData.model_validate({"invoice_number": field("INV-1", "Invoice number: INV-1")})

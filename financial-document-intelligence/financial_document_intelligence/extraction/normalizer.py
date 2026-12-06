@@ -2,7 +2,7 @@ import re
 from datetime import date
 from decimal import Decimal
 
-from financial_entity_extractor import FinancialEntityExtractor
+from financial_document_intelligence.extraction.financial_entity_extractor import FinancialEntityExtractor
 
 
 class Normalizer:

@@ -31,7 +31,7 @@ class OCRProcessor:
         result = {'page_number': page.number + 1, 'text': text,
                   'ocr_confidence': confidence, 'extraction_method': 'ocr'}
         if self.might_contain_invoice_table(text):
-            from ocr_line_items import has_invoice_rows
+            from financial_document_intelligence.extraction.ocr_line_items import has_invoice_rows
             try:
                 alt_text, alt_confidence = self.extract_text(image, psm=6)
                 if has_invoice_rows(alt_text):

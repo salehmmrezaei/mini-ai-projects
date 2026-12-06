@@ -1,8 +1,8 @@
 from decimal import Decimal
 
 import pytest
-from schemas import InvoiceData, PayslipData, FinancialReportData
-from validator import FinancialValidator
+from financial_document_intelligence.schemas import InvoiceData, PayslipData, FinancialReportData
+from financial_document_intelligence.validation.validator import FinancialValidator
 
 
 def field(value, page=1):

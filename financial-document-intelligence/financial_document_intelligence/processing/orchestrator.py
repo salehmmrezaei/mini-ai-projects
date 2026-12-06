@@ -1,11 +1,11 @@
 from collections import defaultdict
 
-from document_loader import DocumentLoader
-from document_inspector import DocumentInspector
-from ocr_processor import OCRProcessor
-from text_extractor import NativeTextProcessor
-from table_extractor import TableExtractor
-from preprocess import TextPreprocessor
+from financial_document_intelligence.processing.document_loader import DocumentLoader
+from financial_document_intelligence.processing.document_inspector import DocumentInspector
+from financial_document_intelligence.processing.ocr_processor import OCRProcessor
+from financial_document_intelligence.processing.text_extractor import NativeTextProcessor
+from financial_document_intelligence.processing.table_extractor import TableExtractor
+from financial_document_intelligence.processing.preprocess import TextPreprocessor
 
 
 class Orchestrator:

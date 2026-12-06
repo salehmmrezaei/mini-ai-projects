@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 import pytest
 from pydantic import ValidationError
-from schemas import InvoiceData, Evidence
+from financial_document_intelligence.schemas import InvoiceData, Evidence
 
 
 def test_valid_invoice():

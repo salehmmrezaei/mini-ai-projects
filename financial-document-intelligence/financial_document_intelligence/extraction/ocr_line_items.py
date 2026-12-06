@@ -7,8 +7,8 @@ import re
 import unicodedata
 from decimal import Decimal
 
-from schemas import InvoiceLineItem
-from normalizer import Normalizer
+from financial_document_intelligence.schemas import InvoiceLineItem
+from financial_document_intelligence.extraction.normalizer import Normalizer
 
 HEADER = re.compile(
     r"\bitem\s+description\s+(?:qty|quantity)\s+unit\s+price\s+"
