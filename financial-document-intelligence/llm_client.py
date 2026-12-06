@@ -6,7 +6,6 @@ import json
 
 
 class LLMClient:
-
     def __init__(
         self,
         model: str = MODEL_NAME,
@@ -28,7 +27,6 @@ class LLMClient:
         system_prompt: str = "",
         schema: dict | None = None
     ) -> str:
-
         messages = []
 
         if system_prompt:
@@ -61,7 +59,6 @@ class LLMClient:
         system_prompt: str = "",
         schema: dict | None = None
     ) -> dict:
-
         response = self.generate(
             prompt=prompt,
             system_prompt=system_prompt,

@@ -2,8 +2,8 @@ import pymupdf
 from PIL import Image, ImageOps
 import pytesseract
 
-class OCRProcessor:
 
+class OCRProcessor:
     def page_to_image(self, page: pymupdf.Page) -> Image.Image:
         pix = page.get_pixmap(
             dpi=300,

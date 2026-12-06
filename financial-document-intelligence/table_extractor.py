@@ -1,6 +1,7 @@
 import pdfplumber
-class TableExtractor:
 
+
+class TableExtractor:
     def process_pages(self, file_path: str, page_numbers: list[int]) -> list[dict]:
         if not page_numbers:
             return []
@@ -40,7 +41,6 @@ class TableExtractor:
 
         for row in table:
             row_non_empty = sum(1 for cell in row if cell is not None and cell.strip() != "")
-            
             total_cells += len(row)
             non_empty_cells += row_non_empty
 

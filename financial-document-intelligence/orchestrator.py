@@ -1,4 +1,3 @@
-
 from collections import defaultdict
 
 from document_loader import DocumentLoader
@@ -8,8 +7,8 @@ from text_extractor import NativeTextProcessor
 from table_extractor import TableExtractor
 from preprocess import TextPreprocessor
 
-class Orchestrator:
 
+class Orchestrator:
     def __init__(self):
         self.loader = DocumentLoader()
         self.inspector = DocumentInspector()
@@ -23,9 +22,7 @@ class Orchestrator:
         return len(clean_text) < 50
 
     def process_document(self, file_path: str) -> list[dict]:
-
         with self.loader.load_pdf(file_path) as doc:
-
             # 1. Inspect document
             inspection = self.inspector.inspect_document(doc)
 
@@ -125,9 +122,7 @@ class Orchestrator:
 
                 # Evaluate native text
                 if self.needs_ocr(result["text"]):
-
                     page = doc[page_number - 1]
-
                     ocr_result = self.ocr.process_single_page(page)
                     result["ocr_confidence"] = ocr_result["ocr_confidence"]
 
@@ -152,9 +147,7 @@ class Orchestrator:
                     "table_count": 0,
                     "tables": []
                 }
-
                 result.setdefault("warning", "Empty page")
-
                 empty_results.append(result)
 
             # 10. Aggregate all extraction results

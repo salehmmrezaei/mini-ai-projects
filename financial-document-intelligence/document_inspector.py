@@ -3,7 +3,6 @@ import re
 
 
 class DocumentInspector:
-
     def inspect_document(self, doc: pymupdf.Document) -> list[dict]:
         inspection = []
         for page in doc:
@@ -29,7 +28,6 @@ class DocumentInspector:
             "text_quality_score": text_quality_score,
             "page_type": classification
         }
-
 
     def calculate_image_coverage(self, images, page_width, page_height) -> float:
         total_image_area = sum(pymupdf.Rect(img["bbox"]).get_area() for img in images)
