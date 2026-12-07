@@ -1,1 +1,5 @@
 MAX_FILE_SIZE = 6_000_000
+CHUNK_SIZE = 200
+CHUNK_OVERLAP = 30
+
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
