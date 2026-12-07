@@ -107,3 +107,23 @@ class ReasoningSchema(BaseSchema):
     conclusion: str | None
     evidence: list[Evidence]
     missing_information: list[str]
+
+
+class TaskResult(BaseSchema):
+    task: TaskType
+    instruction: NonEmptyString
+    result: (
+        ClassificationSchema
+        | ExtractionSchema
+        | SummarizationSchema
+        | QuestionAnswerSchema
+        | ReasoningSchema
+    )
+
+
+class FinalOutputSchema(BaseSchema):
+    source_file: str | None
+    user_request: NonEmptyString
+    routing: TaskRouterSchema
+    results: list[TaskResult]
+    status: Literal["completed", "clarification_required"]

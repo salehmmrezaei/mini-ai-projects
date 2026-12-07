@@ -3,3 +3,4 @@ MODEL_NAME = "qwen3:4b"
 TEMPERATURE = 0.0
 HOST = "http://localhost:11434"
 TIME_OUT = 300.0
+MAX_ATTEMPTS = 3
