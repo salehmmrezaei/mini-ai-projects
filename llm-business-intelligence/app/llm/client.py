@@ -30,6 +30,7 @@ class LLMClient:
                 }
             ],
             format=schema.model_json_schema(),
-            options={'temperature': self.temperature}
+            options={'temperature': self.temperature},
+            think=False,
         )
         return schema.model_validate_json(response.message.content)

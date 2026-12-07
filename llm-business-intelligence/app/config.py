@@ -2,4 +2,4 @@ MAX_FILE_SIZE = 2_000_000  # 2 MB
 MODEL_NAME = "qwen3:4b"
 TEMPERATURE = 0.0
 HOST = "http://localhost:11434"
-TIME_OUT = 120.0
+TIME_OUT = 300.0
