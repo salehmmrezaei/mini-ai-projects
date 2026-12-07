@@ -3,11 +3,11 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
-from financial_document_intelligence.schemas import InvoiceData
-from financial_document_intelligence.extraction.normalizer import Normalizer
-from financial_document_intelligence.validation.evidence_tracker import EvidenceTracker
-from financial_document_intelligence.extraction.invoice_rule_extractor import InvoiceRuleExtractor, reconcile_invoice
-from financial_document_intelligence.extraction.ocr_line_items import extract_ocr_items, has_invoice_rows
+from app.schemas import InvoiceData
+from app.extraction.normalizer import Normalizer
+from app.validation.evidence_tracker import EvidenceTracker
+from app.extraction.invoice_rule_extractor import InvoiceRuleExtractor, reconcile_invoice
+from app.extraction.ocr_line_items import extract_ocr_items, has_invoice_rows
 
 HEADER = 'Prices in EUR\nItem Description Qty Unit price Discount VAT Line total\n'
 ROWS = ('B06 Floor protection mat 4 £52,795 22% €211,00\n'

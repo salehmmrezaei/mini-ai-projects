@@ -6,8 +6,8 @@ from typing import get_args, get_origin, Literal
 
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
-from financial_document_intelligence.llm.llm_client import LLMClient
-from financial_document_intelligence.schemas import (
+from app.llm.llm_client import LLMClient
+from app.schemas import (
     DOCUMENT_SCHEMAS, InvoiceData, PayslipData, FinancialReportData,
     ExtractedField,
 )

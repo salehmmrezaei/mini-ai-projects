@@ -1,0 +1,5 @@
+Invoice INV-001
+Seller: Sample Office Supplies
+Customer: Saleh
+Items: 2 notebooks at EUR 5.00 each
+Total due: EUR 10.00

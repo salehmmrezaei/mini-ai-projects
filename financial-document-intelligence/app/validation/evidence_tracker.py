@@ -8,8 +8,8 @@ from typing import Iterator, Literal
 
 from pydantic import BaseModel
 
-from financial_document_intelligence.schemas import ExtractedField
-from financial_document_intelligence.extraction.normalizer import Normalizer
+from app.schemas import ExtractedField
+from app.extraction.normalizer import Normalizer
 
 
 class EvidenceIssue(BaseModel):

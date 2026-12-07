@@ -1,6 +1,6 @@
 """Launch the CLI from the project directory."""
 
-from financial_document_intelligence.cli import main
+from app.cli import main
 
 
 if __name__ == "__main__":

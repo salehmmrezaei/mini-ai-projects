@@ -1,7 +1,7 @@
 from ollama import chat
 from ollama import ChatResponse
 from ollama import Client
-from financial_document_intelligence.config import *
+from app.config import *
 import json
 
 

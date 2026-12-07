@@ -5,9 +5,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from financial_document_intelligence.schemas import InvoiceData
-from financial_document_intelligence.extraction.invoice_rule_extractor import InvoiceRuleExtractor, reconcile_invoice
-from financial_document_intelligence.extraction.page_extractor import PageExtractor
+from app.schemas import InvoiceData
+from app.extraction.invoice_rule_extractor import InvoiceRuleExtractor, reconcile_invoice
+from app.extraction.page_extractor import PageExtractor
 
 
 def make_field(value, quote, page=1, source="text"):

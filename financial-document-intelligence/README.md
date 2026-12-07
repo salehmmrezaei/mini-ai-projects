@@ -18,7 +18,7 @@ A local AI-powered application that converts financial PDF documents into struct
 
 ```text
 financial-document-intelligence/
-├── financial_document_intelligence/
+├── app/
 │   ├── __main__.py       # python -m entry point
 │   ├── cli.py            # Command-line interface and pipeline composition
 │   ├── config.py         # Local model defaults

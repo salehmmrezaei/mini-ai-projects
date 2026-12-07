@@ -11,9 +11,9 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from financial_document_intelligence.extraction.normalizer import Normalizer
-from financial_document_intelligence.extraction.ocr_line_items import extract_ocr_items
-from financial_document_intelligence.schemas import InvoiceData, InvoiceLineItem, TaxBreakdown
+from app.extraction.normalizer import Normalizer
+from app.extraction.ocr_line_items import extract_ocr_items
+from app.schemas import InvoiceData, InvoiceLineItem, TaxBreakdown
 
 
 class HybridIssue(BaseModel):
