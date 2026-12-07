@@ -9,7 +9,7 @@ import math
 import sys
 from pathlib import Path
 
-from financial_document_intelligence.exporter import JSONExporter
+from app.exporter import JSONExporter
 
 
 SUPPORTED_TYPES = {"invoice", "payslip", "financial_report"}

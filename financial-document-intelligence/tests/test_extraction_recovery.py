@@ -3,8 +3,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from financial_document_intelligence.llm.llm_entity_extractor import LLMEntityExtractor, ExtractionDiagnostics
-from financial_document_intelligence.extraction.page_extractor import PageExtractor
+from app.llm.llm_entity_extractor import LLMEntityExtractor, ExtractionDiagnostics
+from app.extraction.page_extractor import PageExtractor
 
 
 def field(value, quote, page=1, source="text"):

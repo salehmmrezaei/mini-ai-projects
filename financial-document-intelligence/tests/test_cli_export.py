@@ -5,8 +5,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from financial_document_intelligence import cli as main
-from financial_document_intelligence.exporter import JSONExporter
+from app import cli as main
+from app.exporter import JSONExporter
 
 
 def load(path):

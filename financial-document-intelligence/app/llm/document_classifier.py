@@ -2,7 +2,7 @@ import json
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
-from financial_document_intelligence.llm.llm_client import LLMClient
+from app.llm.llm_client import LLMClient
 
 
 class ClassificationResult(BaseModel):

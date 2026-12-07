@@ -8,7 +8,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from typing import Literal
 
 from pydantic import BaseModel, Field
-from financial_document_intelligence.schemas import InvoiceData, PayslipData, FinancialReportData
+from app.schemas import InvoiceData, PayslipData, FinancialReportData
 
 
 class ValidationCheck(BaseModel):

@@ -1,6 +1,6 @@
 
-from financial_document_intelligence.schemas import InvoiceData
-from financial_document_intelligence.validation.evidence_tracker import EvidenceTracker
+from app.schemas import InvoiceData
+from app.validation.evidence_tracker import EvidenceTracker
 
 
 def make_field(
