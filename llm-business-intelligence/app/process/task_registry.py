@@ -1,4 +1,4 @@
-from app.schemas import (
+from schemas import (
     TaskType,
     ClassificationSchema,
     ExtractionSchema,
@@ -7,7 +7,7 @@ from app.schemas import (
     ReasoningSchema
 )
 
-from app.llm.prompts import (
+from llm.prompts import (
     CLASSIFICATION_PROMPT,
     EXTRACTION_PROMPT,
     SUMMARIZATION_PROMPT,
