@@ -59,3 +59,10 @@ class HybridRetrievedChunkSchema(BaseSchema):
     rrf_score: float = Field(ge=0)
     semantic_rank: int | None = Field(default=None, ge=1)
     keyword_rank: int | None = Field(default=None, ge=1)
+
+class RerankedChunkSchema(BaseSchema):
+    chunk: ChunkSchema
+    rrf_score: float
+    rerank_score: float
+    semantic_rank: int | None = None
+    keyword_rank: int | None = None

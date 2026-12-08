@@ -4,10 +4,11 @@ from chunking.text_chunker import TextChunker
 from embeddings.embedding_generator import EmbeddingGenerator
 from retrieval.vector_store import VectorStore
 from retrieval.semantic_search import SemanticSearch
-from schemas import RetrievedChunkSchema, KeywordRetrievedChunkSchema, HybridRetrievedChunkSchema
-from config import TOP_K
+from schemas import RetrievedChunkSchema, KeywordRetrievedChunkSchema, HybridRetrievedChunkSchema, RerankedChunkSchema
+from config import TOP_K, RERANKER_CANDIDATES
 from retrieval.keyword_search import KeywordSearch
 from retrieval.hybrid_search import HybridSearch
+from retrieval.reranker import Reranker
 
 class Orchestrator:
 
@@ -20,6 +21,7 @@ class Orchestrator:
         self.semantic_search = SemanticSearch(embedding_generator=self.embedding_generator, vector_store=self.vector_store)
         self.keyword_search = KeywordSearch(vector_store=self.vector_store)
         self.hybrid_search = HybridSearch(semantic_search=self.semantic_search, keyword_search=self.keyword_search)
+        self.reranker = Reranker()
 
     def retrieve(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> list[RetrievedChunkSchema]:
         return self.semantic_search.search(query=query, top_k=top_k, filters=filters)
@@ -29,6 +31,10 @@ class Orchestrator:
 
     def retrieve_hybrid(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> list[HybridRetrievedChunkSchema]:
         return self.hybrid_search.search(query=query, top_k=top_k, filters=filters)
+    
+    def retrieve_reranked(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> list[RerankedChunkSchema]:
+        candidates = self.retrieve_hybrid(query=query, top_k=max(RERANKER_CANDIDATES, top_k), filters=filters)
+        return self.reranker.rerank(query=query, candidates=candidates, top_k=top_k)
 
     def run(self, file_path: str) -> int:
         document = self.document_loader.load(file_path)
