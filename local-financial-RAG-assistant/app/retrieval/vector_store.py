@@ -1,17 +1,15 @@
 import chromadb
-
-from schemas import EmbeddedChunkSchema
+from schemas import EmbeddedChunkSchema, RetrievedChunkSchema, ChunkSchema
 from config import (
     VECTOR_DB_PATH,
     COLLECTION_NAME,
     VECTOR_DB_BATCH_SIZE,
     EMBEDDING_MODEL,
-    EMBEDDING_DIMENSION
+    EMBEDDING_DIMENSION,
+    TOP_K
 )
 
-
 class VectorStore:
-
     def __init__(self):
         self.client = chromadb.PersistentClient(path=str(VECTOR_DB_PATH))
         self.collection = self.client.get_or_create_collection(
@@ -55,6 +53,68 @@ class VectorStore:
         return self.collection.count()
 
     def delete_document(self, document_id: str) -> None:
-        self.collection.delete(
-            where={"document_id": document_id}
+        self.collection.delete(where={"document_id": document_id})
+
+    def search(self, query_embedding: list[float], top_k: int = TOP_K, filters: dict | None = None) -> list[RetrievedChunkSchema]:
+        if top_k <= 0:
+            raise ValueError("top_k must be positive.")
+
+        if len(query_embedding) != EMBEDDING_DIMENSION:
+            raise ValueError("Invalid embedding dimensions.")
+
+        count = self.count()
+
+        if count == 0:
+            return []
+
+        results = self.collection.query(
+            query_embeddings=[query_embedding],
+            n_results=min(top_k, count),
+            where=filters,
+            include=["documents", "metadatas", "distances"]
         )
+
+        retrieved_chunks = []
+
+        for chunk_id, text, metadata, distance in zip(results["ids"][0],
+                                                      results["documents"][0],
+                                                      results["metadatas"][0],
+                                                      results["distances"][0],
+                                                      strict=True):
+            retrieved_chunks.append(
+                RetrievedChunkSchema(
+                    chunk_id=chunk_id,
+                    document_id=metadata["document_id"],
+                    filename=metadata["filename"],
+                    page_number=metadata["page_number"],
+                    text=text,
+                    distance=distance,
+                    similarity=1.0 - distance,
+                    metadata=metadata
+                )
+            )
+
+        return retrieved_chunks
+
+    def get_chunks(self, filters: dict | None = None) -> list[ChunkSchema]:
+        results = self.collection.get(where=filters, include=["documents", "metadatas"])
+
+        return [
+            ChunkSchema(
+                chunk_id=chunk_id,
+                document_id=metadata["document_id"],
+                filename=metadata["filename"],
+                page_number=metadata["page_number"],
+                chunk_index=metadata["chunk_index"],
+                token_count=metadata["token_count"],
+                text=text,
+                metadata=metadata
+            )
+            for chunk_id, text, metadata in zip(
+                results["ids"],
+                results["documents"],
+                results["metadatas"],
+                strict=True
+            )
+        ]
+

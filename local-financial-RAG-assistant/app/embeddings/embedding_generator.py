@@ -1,5 +1,4 @@
 from sentence_transformers import SentenceTransformer
-
 from schemas import ChunkSchema, EmbeddedChunkSchema
 from config import EMBEDDING_MODEL, EMBEDDING_BATCH_SIZE
 
