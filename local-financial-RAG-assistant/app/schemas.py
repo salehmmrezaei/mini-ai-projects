@@ -1,4 +1,9 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import (
+    BaseModel,
+    Field,
+    ConfigDict,
+    model_validator
+)
 
 
 class BaseSchema(BaseModel):
@@ -22,6 +27,17 @@ class DocumentSchema(BaseSchema):
     pages: list[PageSchema]
     metadata: dict = Field(default_factory=dict)
 
+    @model_validator(mode="after")
+    def validate_pages(self):
+        if self.total_pages != len(self.pages):
+            raise ValueError("Inconsistent page count.")
+
+        for index, page in enumerate(self.pages, start=1):
+            if page.page_number != index:
+                raise ValueError("Inconsistent page numbering.")
+
+        return self
+
 
 class ChunkSchema(BaseSchema):
     model_config = ConfigDict(str_strip_whitespace=False)
@@ -33,3 +49,9 @@ class ChunkSchema(BaseSchema):
     text: str = Field(min_length=1)
     token_count: int = Field(gt=0)
     metadata: dict = Field(default_factory=dict)
+
+
+class EmbeddedChunkSchema(BaseSchema):
+    chunk: ChunkSchema
+    embedding: list[float] = Field(min_length=1)
+    embedding_model: str
