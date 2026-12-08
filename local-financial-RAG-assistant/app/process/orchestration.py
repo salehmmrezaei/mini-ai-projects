@@ -3,7 +3,9 @@ from services.document_preprocess import DocumentPreprocessor
 from chunking.text_chunker import TextChunker
 from embeddings.embedding_generator import EmbeddingGenerator
 from retrieval.vector_store import VectorStore
-
+from retrieval.semantic_search import SemanticSearch
+from schemas import RetrievedChunkSchema
+from config import TOP_K
 
 class Orchestrator:
 
@@ -13,6 +15,10 @@ class Orchestrator:
         self.text_chunker = TextChunker()
         self.embedding_generator = EmbeddingGenerator()
         self.vector_store = VectorStore()
+        self.semantic_search = SemanticSearch(embedding_generator=self.embedding_generator, vector_store=self.vector_store)
+
+    def retrieve(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> list[RetrievedChunkSchema]:
+        return self.semantic_search.search(query=query, top_k=top_k, filters=filters)
 
     def run(self, file_path: str) -> int:
         document = self.document_loader.load(file_path)

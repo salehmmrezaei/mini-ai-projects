@@ -55,3 +55,14 @@ class EmbeddedChunkSchema(BaseSchema):
     chunk: ChunkSchema
     embedding: list[float] = Field(min_length=1)
     embedding_model: str
+
+
+class RetrievedChunkSchema(BaseSchema):
+    chunk_id: str
+    document_id: str
+    filename: str
+    page_number: int = Field(ge=1)
+    text: str
+    distance: float
+    similarity: float
+    metadata: dict = Field(default_factory=dict)
