@@ -1,5 +1,13 @@
+from pathlib import Path
+
 MAX_FILE_SIZE = 6_000_000
 CHUNK_SIZE = 200
 CHUNK_OVERLAP = 30
-
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDING_BATCH_SIZE = 32
+EMBEDDING_DIMENSION = 384
+BASE_DIR = Path(__file__).resolve().parent.parent
+VECTOR_DB_PATH = BASE_DIR / "data" / "vector_db"
+COLLECTION_NAME = "financial_documents"
+VECTOR_DB_BATCH_SIZE = 100
+TOP_K = 5

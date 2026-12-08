@@ -1,5 +1,4 @@
 from transformers import AutoTokenizer
-
 from schemas import DocumentSchema, ChunkSchema
 from config import CHUNK_SIZE, CHUNK_OVERLAP, EMBEDDING_MODEL
 

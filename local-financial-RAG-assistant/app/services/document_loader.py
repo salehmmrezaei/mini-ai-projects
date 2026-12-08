@@ -1,15 +1,17 @@
-import pymupdf
 import hashlib
+import pymupdf
+
 from pathlib import Path
 from schemas import DocumentSchema, PageSchema
+from config import MAX_FILE_SIZE
 
 
 class DocumentLoader:
+
     def load(self, file_path: str) -> DocumentSchema:
         path = Path(file_path).expanduser()
 
-        if not path.is_file():
-            raise FileNotFoundError(f"File not found: {path}")
+        self._validate_file(path)
 
         loaders = {
             ".pdf": self._load_pdf,
@@ -23,6 +25,21 @@ class DocumentLoader:
             raise ValueError(f"Unsupported format: {path.suffix}")
 
         return loader(path)
+
+    def _validate_file(self, path: Path) -> None:
+        if not path.exists():
+            raise FileNotFoundError(f"File not found: {path}")
+
+        if not path.is_file():
+            raise ValueError(f"Invalid file: {path}")
+
+        size = path.stat().st_size
+
+        if size == 0:
+            raise ValueError("File is empty.")
+
+        if size > MAX_FILE_SIZE:
+            raise ValueError("File is too large.")
 
     def _load_pdf(self, path: Path) -> DocumentSchema:
         with pymupdf.open(path) as document:
@@ -46,7 +63,6 @@ class DocumentLoader:
                 metadata=document.metadata or {}
             )
 
-
     def _load_text(self, path: Path) -> DocumentSchema:
         text = path.read_text(encoding="utf-8-sig")
 
@@ -63,7 +79,8 @@ class DocumentLoader:
             metadata={}
         )
 
-
     def _generate_id(self, path: Path) -> str:
         with path.open("rb") as file:
-            return hashlib.file_digest(file, "sha256").hexdigest()
+            return hashlib.file_digest(
+                file, "sha256"
+            ).hexdigest()
