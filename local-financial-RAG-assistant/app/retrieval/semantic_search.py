@@ -5,7 +5,6 @@ from config import TOP_K
 
 
 class SemanticSearch:
-
     def __init__(self, embedding_generator: EmbeddingGenerator, vector_store: VectorStore):
         self.embedding_generator = embedding_generator
         self.vector_store = vector_store

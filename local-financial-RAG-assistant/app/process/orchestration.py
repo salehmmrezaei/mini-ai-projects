@@ -4,10 +4,10 @@ from chunking.text_chunker import TextChunker
 from embeddings.embedding_generator import EmbeddingGenerator
 from retrieval.vector_store import VectorStore
 from retrieval.semantic_search import SemanticSearch
-from schemas import RetrievedChunkSchema, KeywordRetrievedChunkSchema
+from schemas import RetrievedChunkSchema, KeywordRetrievedChunkSchema, HybridRetrievedChunkSchema
 from config import TOP_K
 from retrieval.keyword_search import KeywordSearch
-
+from retrieval.hybrid_search import HybridSearch
 
 class Orchestrator:
 
@@ -19,12 +19,16 @@ class Orchestrator:
         self.vector_store = VectorStore()
         self.semantic_search = SemanticSearch(embedding_generator=self.embedding_generator, vector_store=self.vector_store)
         self.keyword_search = KeywordSearch(vector_store=self.vector_store)
+        self.hybrid_search = HybridSearch(semantic_search=self.semantic_search, keyword_search=self.keyword_search)
 
     def retrieve(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> list[RetrievedChunkSchema]:
         return self.semantic_search.search(query=query, top_k=top_k, filters=filters)
 
     def retrieve_keyword(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> list[KeywordRetrievedChunkSchema]:
         return self.keyword_search.search(query=query, top_k=top_k, filters=filters)
+
+    def retrieve_hybrid(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> list[HybridRetrievedChunkSchema]:
+        return self.hybrid_search.search(query=query, top_k=top_k, filters=filters)
 
     def run(self, file_path: str) -> int:
         document = self.document_loader.load(file_path)
