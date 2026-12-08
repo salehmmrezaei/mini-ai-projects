@@ -11,3 +11,5 @@ VECTOR_DB_PATH = BASE_DIR / "data" / "vector_db"
 COLLECTION_NAME = "financial_documents"
 VECTOR_DB_BATCH_SIZE = 100
 TOP_K = 5
+RRF_K = 60
+RETRIEVAL_CANDIDATES = 20
