@@ -1,4 +1,5 @@
 from pydantic import (BaseModel, Field, ConfigDict, model_validator)
+from typing import Literal
 
 class BaseSchema(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -59,3 +60,45 @@ class HybridRetrievedChunkSchema(BaseSchema):
     rrf_score: float = Field(ge=0)
     semantic_rank: int | None = Field(default=None, ge=1)
     keyword_rank: int | None = Field(default=None, ge=1)
+
+class RerankedChunkSchema(BaseSchema):
+    chunk: ChunkSchema
+    rrf_score: float
+    rerank_score: float
+    semantic_rank: int | None = None
+    keyword_rank: int | None = None
+
+class SourceSchema(BaseSchema):
+    model_config = ConfigDict(str_strip_whitespace=False)
+    source_id: str
+    chunk_id: str
+    filename: str
+    page_number: int = Field(ge=1)
+    text: str
+
+class ContextSchema(BaseSchema):
+    context: str
+    sources: list[SourceSchema]
+
+
+
+AnswerStatus = Literal[
+    "answered",
+    "insufficient_evidence",
+    "conflicting_evidence"
+]
+
+class ClaimSchema(BaseSchema):
+    text: str = Field(min_length=1)
+    source_ids: list[str] = Field(min_length=1)
+
+class LLMOutputSchema(BaseSchema):
+    status: AnswerStatus
+    claims: list[ClaimSchema]
+
+class RAGResponseSchema(BaseSchema):
+    question: str
+    answer: str
+    status: AnswerStatus
+    claims: list[ClaimSchema]
+    sources: list[SourceSchema]
