@@ -16,3 +16,4 @@ RETRIEVAL_CANDIDATES = 20
 RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L6-v2" # Model optimized primarily for English
 RERANKER_BATCH_SIZE = 16
 RERANKER_CANDIDATES = 15
+MAX_CONTEXT_CHARS = 8_000

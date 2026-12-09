@@ -66,3 +66,16 @@ class RerankedChunkSchema(BaseSchema):
     rerank_score: float
     semantic_rank: int | None = None
     keyword_rank: int | None = None
+
+class SourceSchema(BaseSchema):
+    model_config = ConfigDict(str_strip_whitespace=False)
+
+    source_id: str
+    chunk_id: str
+    filename: str
+    page_number: int = Field(ge=1)
+    text: str
+
+class ContextSchema(BaseSchema):
+    context: str
+    sources: list[SourceSchema]

@@ -9,6 +9,8 @@ from config import TOP_K, RERANKER_CANDIDATES
 from retrieval.keyword_search import KeywordSearch
 from retrieval.hybrid_search import HybridSearch
 from retrieval.reranker import Reranker
+from generation.context_builder import ContextBuilder
+from schemas import ContextSchema
 
 class Orchestrator:
 
@@ -22,6 +24,7 @@ class Orchestrator:
         self.keyword_search = KeywordSearch(vector_store=self.vector_store)
         self.hybrid_search = HybridSearch(semantic_search=self.semantic_search, keyword_search=self.keyword_search)
         self.reranker = Reranker()
+        self.context_builder = ContextBuilder()
 
     def retrieve(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> list[RetrievedChunkSchema]:
         return self.semantic_search.search(query=query, top_k=top_k, filters=filters)
@@ -35,6 +38,10 @@ class Orchestrator:
     def retrieve_reranked(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> list[RerankedChunkSchema]:
         candidates = self.retrieve_hybrid(query=query, top_k=max(RERANKER_CANDIDATES, top_k), filters=filters)
         return self.reranker.rerank(query=query, candidates=candidates, top_k=top_k)
+
+    def build_context(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> ContextSchema:
+        candidates = self.retrieve_reranked(query=query, top_k=top_k, filters=filters)
+        return self.context_builder.build(candidates)
 
     def run(self, file_path: str) -> int:
         document = self.document_loader.load(file_path)
