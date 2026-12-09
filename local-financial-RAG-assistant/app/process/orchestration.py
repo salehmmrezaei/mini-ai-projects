@@ -11,6 +11,11 @@ from retrieval.hybrid_search import HybridSearch
 from retrieval.reranker import Reranker
 from generation.context_builder import ContextBuilder
 from schemas import ContextSchema
+from generation.llm_client import LLMClient
+from generation.response_validator import ResponseValidator
+from schemas import RAGResponseSchema
+from pathlib import Path
+from config import SUPPORTED_EXTENSIONS
 
 class Orchestrator:
 
@@ -25,6 +30,8 @@ class Orchestrator:
         self.hybrid_search = HybridSearch(semantic_search=self.semantic_search, keyword_search=self.keyword_search)
         self.reranker = Reranker()
         self.context_builder = ContextBuilder()
+        self.llm_client = LLMClient()
+        self.response_validator = ResponseValidator()
 
     def retrieve(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> list[RetrievedChunkSchema]:
         return self.semantic_search.search(query=query, top_k=top_k, filters=filters)
@@ -42,6 +49,45 @@ class Orchestrator:
     def build_context(self, query: str, top_k: int = TOP_K, filters: dict | None = None) -> ContextSchema:
         candidates = self.retrieve_reranked(query=query, top_k=top_k, filters=filters)
         return self.context_builder.build(candidates)
+
+    def ask(self,query: str, top_k: int = TOP_K, filters: dict | None = None) -> RAGResponseSchema:
+        if not query.strip():
+            raise ValueError("Query cannot be empty.")
+
+        context = self.build_context(query=query, top_k=top_k, filters=filters)
+
+        if not context.sources:
+            return self.response_validator.insufficient_evidence(query)
+
+        output = self.llm_client.generate(query=query, context=context)
+
+        return self.response_validator.validate(query=query, output=output, context=context)
+
+    def index_directory(self, directory_path: str) -> dict:
+        directory = Path(directory_path).expanduser()
+        if not directory.is_dir():
+            raise ValueError(f"Invalid directory: {directory}")
+
+        results = {"indexed": [], "failed": [], "total_chunks": 0}
+
+        for path in sorted(directory.iterdir()):
+            if not path.is_file():
+                continue
+            if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+                continue
+            try:
+                count = self.run(str(path))
+                results["indexed"].append({"filename": path.name,"chunks": count})
+
+                results["total_chunks"] += count
+
+            except Exception as error:
+                results["failed"].append({
+                    "filename": path.name,
+                    "error": str(error)
+                })
+
+        return results
 
     def run(self, file_path: str) -> int:
         document = self.document_loader.load(file_path)

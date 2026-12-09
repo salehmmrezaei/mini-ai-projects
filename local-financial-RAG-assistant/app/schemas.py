@@ -1,4 +1,5 @@
 from pydantic import (BaseModel, Field, ConfigDict, model_validator)
+from typing import Literal
 
 class BaseSchema(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -69,7 +70,6 @@ class RerankedChunkSchema(BaseSchema):
 
 class SourceSchema(BaseSchema):
     model_config = ConfigDict(str_strip_whitespace=False)
-
     source_id: str
     chunk_id: str
     filename: str
@@ -78,4 +78,27 @@ class SourceSchema(BaseSchema):
 
 class ContextSchema(BaseSchema):
     context: str
+    sources: list[SourceSchema]
+
+
+
+AnswerStatus = Literal[
+    "answered",
+    "insufficient_evidence",
+    "conflicting_evidence"
+]
+
+class ClaimSchema(BaseSchema):
+    text: str = Field(min_length=1)
+    source_ids: list[str] = Field(min_length=1)
+
+class LLMOutputSchema(BaseSchema):
+    status: AnswerStatus
+    claims: list[ClaimSchema]
+
+class RAGResponseSchema(BaseSchema):
+    question: str
+    answer: str
+    status: AnswerStatus
+    claims: list[ClaimSchema]
     sources: list[SourceSchema]

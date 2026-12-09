@@ -1,0 +1,51 @@
+NOVABANK | OPERATIONAL RISK POLICY
+Policy ID: OP-2026-005
+Version: 1.0
+Effective date: 01 November 2026
+Owner: Operational Risk Management
+Classification: Internal (fictional)
+
+SYNTHETIC TRAINING DOCUMENT
+NovaBank is fictional. This document contains invented internal rules for software testing only. It is not legal or regulatory guidance.
+
+1. PURPOSE AND SCOPE
+Operational risk is the risk of loss or disruption arising from failed internal processes, people, systems or external events. The policy covers banking operations, third-party services, technology infrastructure and internal AI applications. Business units own the risks created by their activities and must maintain appropriate preventive and detective controls. Operational Risk provides independent challenge, tracks remediation and reports material incidents to management.
+
+2. INCIDENT CLASSIFICATION
+Incidents are classified using the highest applicable severity criterion. Estimated loss includes direct financial loss and reasonably measurable remediation costs. Classification must be reassessed when additional information becomes available.
+
+Severity 1 (Critical): A critical banking service is unavailable for more than 60 minutes, estimated financial loss is at least €250,000, or a confirmed compromise affects restricted customer data.
+Severity 2 (High): A material service is disrupted for 15 to 60 minutes inclusive, estimated financial loss is at least €50,000 but below €250,000, or a mandatory control is unavailable.
+Severity 3 (Medium): A localized disruption or process failure causes estimated loss below €50,000 without meeting a higher severity criterion.
+Severity 4 (Low): A minor event or near miss with no material service disruption or financial loss.
+
+If a critical service interruption initially appears to be Severity 2, the incident owner must upgrade it to Severity 1 when the duration exceeds 60 minutes. A confirmed compromise of restricted customer data is always Severity 1, irrespective of outage duration or estimated loss.
+
+3. REPORTING AND ESCALATION
+Severity 1 incidents must be reported to Operational Risk within 30 minutes of detection. Notify the Chief Operating Officer and Incident Response Lead at the same time. Severity 2 incidents must be reported within one hour of detection. Severity 3 incidents must be reported within one business day. Severity 4 incidents must be entered in the incident register within five business days.
+
+A disruption preventing mandatory sanctions screening or transaction monitoring must be reported to Operational Risk within one hour of detection, or within 30 minutes if the incident meets Severity 1 criteria. Financial Crime Compliance must be informed so that affected activities can be suspended or controlled. Suspected personal data breaches must also be reported to the DPO within two hours of discovery, as specified by DP-2026-006.
+
+The initial incident report includes detection time, affected service, severity, known impact, incident owner and immediate containment measures. Preserve evidence and record any assumptions about financial loss. Do not delay escalation while waiting for complete information.
+
+4. RESPONSE AND RECOVERY
+The Incident Response Lead coordinates containment, impact assessment, recovery and communications. Technical teams must preserve relevant logs, maintain a timeline of decisions and document any changes made during restoration. Business owners validate that recovered services meet operational requirements before returning them to normal use.
+
+The payment processing service has a recovery time objective (RTO) of two hours and a recovery point objective (RPO) of 15 minutes. The internal policy knowledge assistant has an RTO of eight hours and an RPO of 24 hours. RTO measures the targeted time to restore service; RPO measures the maximum targeted data loss expressed as time. These objectives are planning targets rather than guaranteed outcomes.
+
+For Severity 1 incidents, complete an initial root-cause analysis within five business days after service restoration. For Severity 2 incidents, complete the analysis within ten business days. Remediation actions must identify an owner, due date and acceptance criteria. The Incident Response Lead confirms closure after corrective controls are verified.
+
+5. THIRD-PARTY AND CHANGE RISK
+Critical technology suppliers undergo a risk assessment before onboarding and annually thereafter. The business owner must document service dependencies, contractual commitments, exit plans and data handling requirements. Material supplier failures are recorded in the same incident register as internal failures.
+
+Production changes require a documented change request, test evidence, rollback plan and approval from an independent reviewer. Emergency changes may use an expedited process but must receive retrospective review within two business days. AI model changes that materially affect retrieval or answer generation require regression tests against an approved question set.
+
+6. AI APPLICATION CONTROLS
+Internal AI applications must record their model version, configuration, intended use and responsible owner. The financial document assistant must provide verifiable document references and must not invent page numbers. If evidence is insufficient, it must abstain rather than guess. If two policies conflict, it must identify both sources and refer the matter to the policy owners.
+
+A material loss of access control or unauthorized disclosure of confidential documents is handled under the data protection incident process. Application monitoring should track response failures, retrieval quality, latency and resource usage. Model evaluation results must be recorded before a material production change is approved.
+
+7. RECORDS AND REPORTING
+Operational incident records must be retained for three years after incident closure in accordance with DP-2026-006. The operational risk dashboard is submitted to the Operational Risk Committee by the seventh business day of each month. It contains open incidents by severity, financial losses, overdue remediation actions and recurring control failures.
+
+Operational Risk conducts a business continuity exercise at least once every 12 months. Findings are assigned to accountable owners and tracked until closure. This policy is reviewed annually and following material changes to critical services or risk appetite.
