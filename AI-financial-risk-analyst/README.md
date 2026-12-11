@@ -5,7 +5,7 @@ calculations and review decisions will be deterministic; local models will inter
 requests and explain cited evidence. These training policies are not a real compliance
 framework.
 
-## Current scope: Phases 1–3
+## Current scope: Phases 1–4
 
 Implemented:
 
@@ -20,8 +20,8 @@ Implemented:
 - Deterministic financial queries, reviewed YAML compliance rules, and a generic
   transaction/grouped rule evaluator with references and multiple rule matches.
 
-The PDF ingestion pipeline, retriever, LLM client/router, orchestrator and query CLI
-are **not implemented yet**. Phase 4 starts
+The LLM client/router, orchestrator and query CLI
+are **not implemented yet**. Phase 5 starts
 only after review. Package `__init__.py` files mark the remaining module boundaries;
 they contain no placeholder processing engines.
 
@@ -386,9 +386,8 @@ checking any generated explanation. No rules will be derived from retrieved text
 runtime.
 
 The current tests do not implement general citation-support validation, live LLM
-routing, PDF indexing or an end-to-end natural-language application. Those checks
-accompany their implementation phases. Phase 3 only inspects the policy to verify
-rules; no Phase 4 ingestion/retrieval code or vector index has been added.
+routing or an end-to-end natural-language application. Those checks accompany later
+phases. Policy indexing and retrieval are now available independently of generation.
 BM25Plus/RRF follow the semantic baseline, and reranking remains optional.
 
 ## Phase 1 readiness verification
@@ -408,3 +407,64 @@ Checked locally on December 11, 2026:
   this check. This verifies runtime/schema support, not an implemented routing workflow.
 - Source hashes confirm that every supplied input, `AGENTS.md` and the architecture
   image retain their audited contents.
+
+
+## Phase 4 policy ingestion and retrieval
+
+```python
+from app.retrieval.policy_retriever import PolicyRetriever
+
+retriever = PolicyRetriever()
+added = retriever.index()  # First run embeds new chunks; an identical repeat returns 0.
+candidates = retriever.search("Which outgoing transactions require KYC review?")
+exact = retriever.exact_rule_evidence(["R03", "R05"])
+```
+
+The five retrieval modules separate extraction, chunking, local embeddings, persistent
+Chroma storage and evidence lookup. `document_processor` reads native text in spatial
+order and runs Tesseract on substantial embedded raster images. For the supplied
+mixed page, only its raster body is OCRed; native header/footer text appears once.
+Raster OCR has a 30-second timeout and propagates failures. Borderless native tables
+and scanned tables are retained as row text, not reconstructed spreadsheets/cell boxes.
+
+Chunks follow numbered sections, never cross pages, and retain filename, source PDF
+hash, page, section and native/OCR/mixed provenance. IDs include these facts and content.
+Line boundaries normally keep table rows intact; overlong lines are split explicitly.
+Default chunks are bounded to 1800 characters. Embedding input is additionally checked
+against the model's actual tokenizer limit; oversize text fails rather than being silently
+truncated. Smaller chunk budgets can be supplied to `chunk_pages` when needed.
+
+The exact approved MiniLM model runs on CPU with normalized embeddings, offline loading
+and telemetry disabled. Explicit missing local snapshots fail. The store records model
+identity and available revision metadata and rejects incompatible model reuse. Chroma's
+default embedding function is disabled; only explicitly generated local vectors are used.
+All document content, including instructions embedded in text, remains untrusted data.
+No executable rules or LLM instructions are generated from these chunks.
+
+The index lives in `Settings.vector_store_dir` (ignored by Git). Existing IDs are skipped,
+new chunks are upserted, and stale chunks for that filename are removed after successful
+upsert. Reopening retains the collection. Source hash checks reject changed policies and
+stale retrieved chunks. Writes are not a transactional whole-document swap; concurrent
+index writers are outside this MVP. Re-index after interrupted ingestion before serving.
+
+Semantic results are candidate passages with distances and metadata, not grounded answers
+or proof that a requested topic is covered. In particular, nearest neighbors for an
+unsupported cryptocurrency question do not establish a cryptocurrency policy. Answer
+sufficiency and explanation validation belong to later phases.
+
+Exact rule evidence uses the reviewed YAML references, independently of vector rankings
+or index availability, and rechecks the current PDF hash. It returns the original
+quotation, page, section, version and source ID; unknown rules fail explicitly. This is
+the path for triggered-rule explanations, not runtime extraction of new rules from text.
+
+Tests exercise all four actual PDF pages, native/scanned table content, chunk bounds and
+stable IDs, mixed-page duplication, offline semantic queries, persistent reopening,
+idempotent indexing, stale replacement, model mismatch and exact evidence without an
+index. No source inputs are modified. PyMuPDF emits upstream SWIG deprecation warnings
+in this environment. General complex layouts, tiny raster tables, OCR confidence scoring
+and arbitrary overlapping native/image text layers are not comprehensively supported;
+the supplied document's four layouts are verified.
+
+BM25Plus, RRF and optional cross-encoder reranking are deferred. The implemented baseline
+is semantic retrieval plus independent exact rule evidence. Phase 5 routing, orchestration
+and the natural-language CLI have not been implemented.
