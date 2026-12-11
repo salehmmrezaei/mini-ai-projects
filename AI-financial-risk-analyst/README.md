@@ -5,7 +5,7 @@ calculations and review decisions will be deterministic; local models will inter
 requests and explain cited evidence. These training policies are not a real compliance
 framework.
 
-## Current scope: Phase 1
+## Current scope: Phases 1 and 2
 
 Implemented:
 
@@ -13,13 +13,15 @@ Implemented:
 - Centralized, validated configuration in `app/config.py`.
 - Strict Pydantic v2 contracts in `app/schemas.py` for input rows, requests, filters,
   multi-task plans, policy references, rule definitions, quality reports and responses.
-- Unit tests, including schema validation of the supplied clean inputs and malformed
-  fixture rows. These tests do not constitute a data-ingestion implementation.
+- CSV loading, audited normalization, row and relationship validation, safe joins,
+  exact EUR conversion and data quality reporting in `app/data_processing/`.
+- Unit and data-pipeline tests against the actual clean and dirty fixtures, plus
+  independent verification of every clean transaction conversion and financial totals.
 
-The CSV loader, dataset validation/normalization, financial analyzer, executable YAML
-rules, PDF ingestion, retriever, LLM client/router, orchestrator and query CLI are **not
-implemented yet**. Phase 2 starts only after review. Package `__init__.py` files mark
-module boundaries; they contain no placeholder processing engines.
+The financial analyzer, executable YAML rules, PDF ingestion, retriever, LLM
+client/router, orchestrator and query CLI are **not implemented yet**. Phase 3 starts
+only after review. Package `__init__.py` files mark the remaining module boundaries;
+they contain no placeholder processing engines.
 
 ## Setup and tests
 
@@ -121,16 +123,18 @@ enforce these timeouts, retry limits and schema-constrained output.
   thousands separators, non-finite numbers or scientific-notation strings. Source
   amounts are positive with at most two meaningful fractional digits; FX rates are
   positive and may have greater precision. Monetary JSON values are strings.
-- Conversion is not implemented here. Phase 2 must multiply original-string Decimals
-  and quantize each transaction with `MONEY_QUANTUM=0.01` and `ROUND_HALF_UP`, as policy
-  section 1 requires. No integer-minor-unit representation has been introduced.
+- Conversion multiplies original-string Decimals and quantizes each transaction with
+  `MONEY_QUANTUM=0.01` and `ROUND_HALF_UP`, as policy section 1 requires. A fresh Decimal
+  context has sufficient precision for the exact product and is independent of ambient
+  precision/rounding. No integer-minor-unit representation has been introduced in the app.
 - Dates use ISO calendar dates. Transaction timestamps use local Europe/Rome datetimes
   without offsets. Date ranges and FX intervals are inclusive and ordered. A valid
-  December timestamp is structurally valid; dataset/FX/policy coverage is a later check.
-- Raw row contracts do not normalize text. Phase 2 will log safe case/whitespace
-  normalization, count identical duplicates once, quarantine conflicting duplicates
-  and affected joins, and retain rejected-row reasons. Missing values are never filled
-  by inference. Descriptions and policy quotations are preserved as untrusted text.
+  December timestamp is structurally valid, but the supplied November FX table cannot
+  cover it. Preprocessing checks FX coverage; policy eligibility remains for Phase 3.
+- Raw row contracts do not normalize text. Preprocessing records safe case/whitespace
+  normalization, counts identical duplicates once, quarantines conflicting duplicates
+  and affected joins, and retains rejected-row reasons. Missing values are never filled
+  by inference. Descriptions and policy quotations remain untrusted text.
 - Filter values are strings (including money and dates); membership uses lists and
   `between` uses two ordered inclusive bounds. Columns, operators and operations are
   allowlisted. Filters are combined with AND; arbitrary expressions are unsupported.
@@ -179,6 +183,97 @@ the future Ollama output schema with `PLAN_ADAPTER.json_schema()`. All union mem
 require their discriminator in JSON. No generated Python, SQL, shell or expressions
 are executed.
 
+## Run the Phase 2 financial data pipeline
+
+This is a Python API; the natural-language CLI is a later phase.
+
+```python
+from app.data_processing.loader import load_financial_data
+from app.data_processing.preprocessor import preprocess_financial_data
+
+result = preprocess_financial_data(load_financial_data())
+print(result.status)  # ready, partial, or invalid_input
+print(len(result.analytical_data))
+for report in result.quality_reports:
+    print(report.model_dump_json(indent=2))
+```
+
+For the dirty transaction fixture, keep the production customer and FX tables:
+
+```python
+from app.config import Settings
+
+raw = load_financial_data(transactions_path=Settings().dirty_transactions_path)
+result = preprocess_financial_data(raw)
+```
+
+The loader uses Pandas with string values and NA inference disabled. It first checks
+CSV quoting, headers and record widths so malformed records cannot be silently
+skipped, shifted into an index or padded with missing values. File-level failures
+raise `DataLoadError` with a code, source and physical row number when available;
+they reject the file atomically. UTF-8 BOMs, quoted commas and multiline descriptions
+are supported. Source row numbers identify the physical starting line of each record.
+
+Structured fields have surrounding whitespace trimmed; ASCII categorical fields are
+uppercased. Non-ASCII lookalikes are rejected rather than translated into valid codes.
+Identifiers retain their case. Descriptions, including their whitespace
+and embedded line endings, remain unchanged. Every changed field has a `normalized`
+quality issue; decimal separators and undocumented number formats are never guessed.
+
+Duplicate comparison uses the full row after recorded normalization. Identical copies
+count once. Any remaining difference under the same transaction/customer identity
+quarantines all copies, including an otherwise valid-looking record. Customer accounts
+assigned to multiple customer IDs quarantine all associated profiles; their dependent
+transactions cannot join. Comparisons include invalid source rows, preventing validation
+from hiding a conflicting record. A transaction predating onboarding is quarantined.
+
+FX records are identified by currency and effective interval. Multiple nonoverlapping
+intervals for a currency are supported. Inclusive overlapping intervals quarantine the
+competing rate rows; rates are never sliced or selected arbitrarily. Each transaction
+must match exactly one remaining rate by currency and local date before a many-to-one
+FX merge. Customer merges also enforce many-to-one cardinality and account agreement.
+The final `AnalyticalTransaction` schema rechecks dates, account agreement, monetary
+types and transaction uniqueness. Unexpected post-join corruption raises
+`DataValidationError` instead of returning an analytical dataset.
+
+`ProcessedFinancialData` contains accepted transactions, customer/FX tables, the joined
+`analytical_data`, three Pydantic quality reports, and raw-string `quarantined` and
+`duplicates` DataFrames keyed by table name. Original input DataFrames and files are
+unchanged. Outputs remain in memory; no processed records are saved automatically.
+Reports give source, row, record ID, field, code and reason without copying entire raw
+records into logs. Standard logging events contain counts, status and duration only.
+
+Quality counts are disjoint: accepted + quarantined + redundant identical duplicates
+equals rows read. Conflicting copies count as quarantined, not redundant duplicates.
+Quarantine takes priority if an identical duplicate also belongs to an ambiguous account
+or FX group; its duplicate-detection issue remains visible. `ready` allows recorded
+normalizations and redundant copies; `partial` indicates retained data with quarantined
+input rows or missing reference data. No usable transactions produces `invalid_input`.
+
+All four transaction statuses and positive direction magnitudes are retained. Completed
+totals require an explicit `COMPLETED` filter; failed/pending/reversed records are not
+deleted, negated or mixed into completed totals. A positive source amount can round to
+EUR 0.00 at a very small positive rate; that correctly rounded value is retained.
+
+Observed fixture results:
+
+| Inputs | Analytical rows | Transaction quarantine / redundant copies | Status |
+| --- | ---: | ---: | --- |
+| Main tables | 615 | 0 / 0 | ready |
+| Dirty transactions, main customers/FX | 4 | 12 / 1 | partial |
+| Main transactions, dirty customers, main FX | 13 | 602 / 0 | partial |
+
+The dirty customer table itself has one accepted profile (C006) and six quarantined
+rows. Its account conflict includes the identical C001 copy, so zero rows end up in the
+redundant-copy bucket. The dirty customer fixture is intentionally incomplete; the 602
+transaction rejections include both quarantined profiles and absent customer IDs.
+
+Tests verify all 615 converted amounts and every status/direction total using an
+independent oracle built from stdlib CSV, rational arithmetic and integer half-up cents.
+It does not reuse the app's Decimal conversion or loading code. Completed outgoing is
+**EUR 659,984.27** and completed incoming is **EUR 618,815.26**, with 278 records each.
+These are verification results, not hardcoded application answers.
+
 ## Architecture and remaining work
 
 The approved design is in `AGENTS.md` and `assets/financial_risk_architecture.png`.
@@ -188,9 +283,9 @@ their policy evidence. The response builder will preserve computed values while
 checking any generated explanation. No rules will be derived from retrieved text at
 runtime.
 
-The current tests do not evaluate the six rules, calculate financial totals, perform
-joins, verify actual citations, test live LLM routing, index PDFs or demonstrate an
-end-to-end application. Those acceptance checks accompany their implementation phases.
+The current tests do not evaluate the six rules, implement the financial query engine,
+verify actual citations, test live LLM routing, index PDFs or demonstrate an end-to-end
+natural-language application. Those checks accompany their implementation phases.
 BM25Plus/RRF follow the semantic baseline, and reranking remains optional.
 
 ## Phase 1 readiness verification

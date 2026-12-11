@@ -1,1 +1,1 @@
-"""CSV ingestion, dataset validation and preprocessing (Phase 2)."""
+"""CSV ingestion, audited validation, safe joins and exact EUR preprocessing."""
