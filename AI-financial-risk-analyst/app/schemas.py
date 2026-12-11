@@ -120,6 +120,35 @@ class FXRate(Contract):
         return self
 
 
+class AnalyticalTransaction(Transaction):
+    """Flat, typed output of the checked customer and effective-date FX joins."""
+
+    customer_account_id: Identifier
+    customer_type: CustomerType
+    residence_country: CountryCode
+    risk_level: RiskLevel
+    kyc_status: KYCStatus
+    account_status: AccountStatus
+    onboarding_date: ISODate
+    local_date: ISODate
+    eur_per_unit: PositiveRate
+    effective_from: ISODate
+    effective_to: ISODate
+    amount_eur: Annotated[EURAmount, Field(ge=0)]
+
+    @model_validator(mode="after")
+    def check_joined_facts(self) -> Self:
+        if self.account_id != self.customer_account_id:
+            raise ValueError("Transaction account must match the joined customer account")
+        if self.local_date != self.timestamp.date():
+            raise ValueError("Local date must match the recorded transaction timestamp")
+        if self.local_date < self.onboarding_date:
+            raise ValueError("Transaction cannot predate customer onboarding")
+        if not self.effective_from <= self.local_date <= self.effective_to:
+            raise ValueError("Transaction date must fall within the inclusive FX interval")
+        return self
+
+
 class UserRequest(Contract):
     request_id: Identifier
     request: Text
