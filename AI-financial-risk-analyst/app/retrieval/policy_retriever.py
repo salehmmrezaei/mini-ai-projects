@@ -6,7 +6,7 @@ from app.config import Settings
 from app.retrieval.document_processor import process_document
 from app.retrieval.chunker import chunk_pages
 from app.retrieval.embeddings import LocalEmbeddings
-from app.retrieval.vector_store import PolicyVectorStore
+from app.retrieval.vector_store import PolicyVectorStore, IndexNotInitializedError
 from app.schemas import PolicyReference
 
 class PolicyRetriever:
@@ -27,14 +27,23 @@ class PolicyRetriever:
     def search(self, question: str, limit: int | None = None) -> list[dict]:
         if not isinstance(question, str) or not question.strip(): raise ValueError('A nonempty question is required')
         self._check_source()
+        if not self.store.collection.metadata.get('index_ready', False) or not self.store.collection.count():
+            raise IndexNotInitializedError('Policy index is uninitialized or incomplete; initialize it first')
         result = self.store.search(self.embeddings.encode([question])[0], limit if limit is not None else self.settings.retrieval_top_k)
         if any(item['document_sha256'] != self.rules.policy_sha256 for item in result):
             raise ValueError('Stale policy index; rebuild before retrieval')
         return result  # Candidates only: similarity is not evidence that an answer exists.
 
     def exact_rule_evidence(self, rule_ids: list[str]) -> list[PolicyReference]:
-        self._check_source()
-        lookup = {rule.rule_id: rule for rule in self.rules.rules}
-        if any(key not in lookup for key in rule_ids): raise ValueError('Unknown rule reference')
-        sources = {source.source_id: source for key in rule_ids for source in lookup[key].sources}
-        return [PolicyReference.model_validate(sources[key].model_dump()) for key in sorted(sources)]
+        return exact_rule_evidence(self.rules, rule_ids, self.settings.policies_path)
+
+
+def exact_rule_evidence(rules, rule_ids: list[str], policy_path: str | Path) -> list[PolicyReference]:
+    """Exact evidence requires neither embeddings nor an initialized vector index."""
+    if hashlib.sha256(Path(policy_path).read_bytes()).hexdigest() != rules.policy_sha256:
+        raise ValueError('Policy changed; reverify rules before retrieving evidence')
+    lookup = {rule.rule_id: rule for rule in rules.rules}
+    if any(key not in lookup for key in rule_ids):
+        raise ValueError('Unknown rule reference')
+    sources = {source.source_id: source for key in rule_ids for source in lookup[key].sources}
+    return [PolicyReference.model_validate(sources[key].model_dump()) for key in sorted(sources)]

@@ -5,7 +5,7 @@ calculations and review decisions will be deterministic; local models will inter
 requests and explain cited evidence. These training policies are not a real compliance
 framework.
 
-## Current scope: Phases 1–4
+## Current scope: Phases 1–5
 
 Implemented:
 
@@ -20,9 +20,9 @@ Implemented:
 - Deterministic financial queries, reviewed YAML compliance rules, and a generic
   transaction/grouped rule evaluator with references and multiple rule matches.
 
-The LLM client/router, orchestrator and query CLI
-are **not implemented yet**. Phase 5 starts
-only after review. Package `__init__.py` files mark the remaining module boundaries;
+The local router, orchestrator and minimal JSON CLI are implemented. Phase 6 generated
+explanations and full response-support validation remain unimplemented and start only
+after review. Package `__init__.py` files mark the remaining module boundaries;
 they contain no placeholder processing engines.
 
 ## Setup and tests
@@ -105,7 +105,7 @@ files are moved or copied into `data/raw/` during setup.
 | Router / generator timeout | 30 / 60 seconds |
 | Maximum retries | 1, with a configuration ceiling of 2 |
 | Temperature / thinking | 0 / disabled |
-| Context / maximum output / input budget | 2048 / 512 / 1536 tokens |
+| Future generator context / maximum output / input budget | 2048 / 512 / 1536 tokens |
 | Result limit / absolute result ceiling | 100 / 1000 rows |
 | Retrieval top-k | 4 |
 | Keyword search / reranker | Disabled until implemented |
@@ -385,9 +385,9 @@ their policy evidence. The response builder will preserve computed values while
 checking any generated explanation. No rules will be derived from retrieved text at
 runtime.
 
-The current tests do not implement general citation-support validation, live LLM
-routing or an end-to-end natural-language application. Those checks accompany later
-phases. Policy indexing and retrieval are now available independently of generation.
+The tests now cover local routing and the minimal request-to-execution JSON workflow.
+Generated explanations and general citation-support validation belong to Phase 6.
+Policy indexing and retrieval remain available independently of generation.
 BM25Plus/RRF follow the semantic baseline, and reranking remains optional.
 
 ## Phase 1 readiness verification
@@ -466,5 +466,100 @@ and arbitrary overlapping native/image text layers are not comprehensively suppo
 the supplied document's four layouts are verified.
 
 BM25Plus, RRF and optional cross-encoder reranking are deferred. The implemented baseline
-is semantic retrieval plus independent exact rule evidence. Phase 5 routing, orchestration
-and the natural-language CLI have not been implemented.
+is semantic retrieval plus independent exact rule evidence. The Phase 5 CLI now connects these components; answer generation remains deferred.
+
+
+## Phase 5 minimal CLI and routing
+
+From the project directory with `.venv` activated and the current local Ollama server
+running, use:
+
+```sh
+python -m app.main 'Calculate the total completed outgoing transaction amount in EUR.'
+python -m app.main 'Why was T00611 flagged? Cite the policy section and transaction ID.'
+python -m app.main --init-index
+python -m app.main 'Retrieve policy passages about expired KYC.'
+python -m app.main --routing-check 'Calculate completed outgoing totals in EUR.'
+```
+
+The CLI initializes validated financial data and verified rules, asks local `qwen3:4b`
+for a schema-constrained plan, validates the entire plan, and executes tasks in dependency
+order. Policy models are loaded lazily; financial requests and exact triggered-rule
+lookup do not require embedding weights or a vector index. `--init-index` explicitly
+builds/refreshes the policy index and can be combined with a request. Without it, an
+uninitialized or incomplete semantic index returns `index_uninitialized`, never an
+insufficient-evidence answer. Existing Phase 4 indexes need one refresh to write the
+new readiness marker. Index readiness is cleared before a write and set only on success.
+An initialized retrieval task returning no passages yields `insufficient_evidence`.
+Nearest semantic candidates still do not prove that the question is answerable.
+
+The router receives supported columns, operations, categorical values, filter types,
+limits and task constraints. Its prompt lives in `app/prompts/task_router.txt`. General
+examples use unrelated identifiers and contain no dataset answers. Vague intent requires
+clarification; forbidden/unavailable operations are unsupported. The known unqualified
+country alias is also checked after planning so the LLM cannot guess residence versus
+counterparty country. Invalid plans execute no tasks. Runtime failures skip dependent
+tasks while independent tasks can continue, producing explicit partial results.
+
+Financial and risk dependencies are ordering barriers; result-based parameter binding
+is unsupported. Policy tasks depending on risk tasks use those findings' triggered rule
+IDs for exact evidence. Selected risk display limits retain grouped contributing IDs.
+Data-quality tasks return the initialization reports. No arbitrary Python, SQL, shell,
+external tools or agent frameworks are executed.
+
+Routing context is separate from the future generator settings:
+
+| Setting | Default |
+| --- | --- |
+| `FINRISK_ROUTER_NUM_CTX` | 8192 |
+| `FINRISK_ROUTER_NUM_PREDICT` | 1024 |
+| Routing HTTP timeout | 30 seconds per attempt |
+| Maximum recoverable retries | 1 |
+| Routing temperature / thinking | 0 / disabled |
+
+The earlier 2048-token context cannot accommodate the actual routing prompt/schema plus
+reserved output. The client includes the complete JSON schema in the same prompt it
+sends for generation, and also supplies it as Ollama's constrained output format. A
+one-token probe in an 8192-token measurement window obtains actual `prompt_eval_count`
+from the configured model. The configured window must fit that count + output budget +
+128 safety tokens. Near-capacity probes are rejected as potentially truncated; the
+actual routing call must report the same input count and finish normally. This costs
+an additional local inference call per request, but prevents accepting a plan generated
+from a truncated schema. Long requests are bounded to 4000 characters and may still fail
+the measured token budget. No model is downloaded or substituted on failure.
+
+Ollama communication is loopback-only, bounded and nonstreaming. No financial records or
+retrieved document passages are sent to the router; it receives schema/capabilities and
+the user's request. Logging records event kinds, counts and durations without raw prompts
+or records. Initialization, invalid plans, unavailable models, timeouts, missing indexes
+and dependency failures become structured errors. CLI stdout is JSON; exit code is 0
+for success and 1 for other response states (argument-usage errors use argparse's 2).
+
+Phase 5 outputs preserve deterministic financial/risk values and return `policy_evidence`
+results: exact sources or candidate passages. They do not generate policy answers or
+risk narratives. The `explanation` field remains null. Semantic answer sufficiency,
+grounded prose, claim/citation validation and the full response builder remain Phase 6.
+Local-model intent interpretation is tested on representative requests, not formally
+verified for all natural-language paraphrases; invalid semantic plans fail closed.
+
+Run deterministic tests without requiring a live server:
+
+```sh
+python -m pytest -q
+```
+
+Live local integration is explicit (the flag is not an application setting):
+
+```sh
+NOVAFIN_RUN_LIVE=1 python -m pytest -q tests/test_integration.py -vv
+```
+
+Live cases cover outgoing totals, a transaction-to-risk-to-exact-evidence dependency,
+country/vague clarification, refusal to fabricate fraud, multi-task totals/review,
+insufficient configured context, the JSON CLI and actual semantic policy retrieval. Default test runs skip these cases
+and report that explicitly. Upstream PyMuPDF/SWIG warnings remain visible.
+
+The chunk-boundary correction avoids empty chunks and off-by-one budget handling,
+including lines exactly at the limit. Chunk heading detection no longer consumes
+preceding newlines. Tests retain every non-whitespace character through long-line splits
+and verify bounded, stable, nonempty chunks.

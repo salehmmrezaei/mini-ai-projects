@@ -527,6 +527,25 @@ class PolicyResult(Contract):
     sources: Annotated[list[PolicyReference], Field(min_length=1)]
 
 
+class PolicyPassage(Contract):
+    chunk_id: Identifier
+    text: Text
+    filename: Text
+    document_sha256: Text
+    page: int = Field(ge=1)
+    section: Text
+    extraction: Literal["native", "ocr", "mixed"]
+    distance: float
+
+
+class PolicyEvidenceResult(Contract):
+    kind: Literal["policy_evidence"]
+    task_id: Identifier
+    evidence_status: Literal["candidates", "exact", "insufficient_evidence"]
+    passages: Annotated[list[PolicyPassage], Field(max_length=20)] = Field(default_factory=list)
+    sources: list[PolicyReference] = Field(default_factory=list)
+
+
 class DataQualityResult(Contract):
     kind: Literal["data_quality"]
     task_id: Identifier
@@ -534,7 +553,7 @@ class DataQualityResult(Contract):
 
 
 TaskResult: TypeAlias = Annotated[
-    FinancialResult | RiskResult | PolicyResult | DataQualityResult, Field(discriminator="kind")
+    FinancialResult | RiskResult | PolicyResult | PolicyEvidenceResult | DataQualityResult, Field(discriminator="kind")
 ]
 ResponseStatus = Literal[
     "success", "partial", "clarification", "unsupported", "invalid_input",
