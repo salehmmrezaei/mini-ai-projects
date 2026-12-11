@@ -5,7 +5,7 @@ calculations and review decisions will be deterministic; local models will inter
 requests and explain cited evidence. These training policies are not a real compliance
 framework.
 
-## Current scope: Phases 1 and 2
+## Current scope: Phases 1–3
 
 Implemented:
 
@@ -17,9 +17,11 @@ Implemented:
   exact EUR conversion and data quality reporting in `app/data_processing/`.
 - Unit and data-pipeline tests against the actual clean and dirty fixtures, plus
   independent verification of every clean transaction conversion and financial totals.
+- Deterministic financial queries, reviewed YAML compliance rules, and a generic
+  transaction/grouped rule evaluator with references and multiple rule matches.
 
-The financial analyzer, executable YAML rules, PDF ingestion, retriever, LLM
-client/router, orchestrator and query CLI are **not implemented yet**. Phase 3 starts
+The PDF ingestion pipeline, retriever, LLM client/router, orchestrator and query CLI
+are **not implemented yet**. Phase 4 starts
 only after review. Package `__init__.py` files mark the remaining module boundaries;
 they contain no placeholder processing engines.
 
@@ -130,7 +132,7 @@ enforce these timeouts, retry limits and schema-constrained output.
 - Dates use ISO calendar dates. Transaction timestamps use local Europe/Rome datetimes
   without offsets. Date ranges and FX intervals are inclusive and ordered. A valid
   December timestamp is structurally valid, but the supplied November FX table cannot
-  cover it. Preprocessing checks FX coverage; policy eligibility remains for Phase 3.
+  cover it. Preprocessing checks FX coverage; the risk engine checks policy eligibility.
 - Raw row contracts do not normalize text. Preprocessing records safe case/whitespace
   normalization, counts identical duplicates once, quarantines conflicting duplicates
   and affected joins, and retains rejected-row reasons. Missing values are never filled
@@ -274,6 +276,106 @@ It does not reuse the app's Decimal conversion or loading code. Completed outgoi
 **EUR 659,984.27** and completed incoming is **EUR 618,815.26**, with 278 records each.
 These are verification results, not hardcoded application answers.
 
+## Run Phase 3 analysis and review
+
+```python
+from app.analysis.financial_analyzer import analyze_financial
+from app.analysis.rule_loader import load_rules
+from app.analysis.risk_engine import evaluate_risk
+from app.data_processing.loader import load_financial_data
+from app.data_processing.preprocessor import preprocess_financial_data
+
+data = preprocess_financial_data(load_financial_data())
+total = analyze_financial(data, {
+    "kind": "financial", "task_id": "outgoing", "operation": "sum",
+    "column": "amount_eur",
+    "filters": [{"column": "direction", "operator": "eq", "value": "OUT"}],
+})
+print(total.model_dump_json(indent=2))
+rules = load_rules()
+review = evaluate_risk(data, {"kind": "risk", "task_id": "review"}, rules)
+print(review.model_dump_json(indent=2))
+```
+
+Both APIs accept task models or dictionaries and revalidate them, including mutated
+model instances. They require a `ProcessedFinancialData` result, recheck its analytical
+rows, and leave the input unchanged. Invalid/empty source data raises `AnalysisError`
+or `DataValidationError`; partial source data remains explicitly marked in result
+context with a warning. Context also records period, source files, observed statuses,
+input currencies and the reporting currency when applicable.
+
+Financial behavior:
+
+- Predicates are combined with AND using Pandas masks. The nine supported operators
+  are `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `in`, `not_in` and inclusive `between`.
+  Money operands are decimal strings; dates and timestamps use the schema's ISO forms.
+- Unspecified status means `COMPLETED`. An explicit status predicate is honored for
+  financial analysis, including failed, pending and reversed records.
+- `sum` and `mean` require a single direction predicate or grouping by direction, so
+  an ambiguous monetary request cannot silently mix IN and OUT. Raw `amount` also
+  requires a single currency or grouping by currency. Use `amount_eur` across currencies.
+- `count` counts transactions (or nonmissing target values), not distinct customers.
+  Group by customer to get per-customer counts; no distinct-count operation exists yet.
+- Grouping and sorting use validated columns, with `value` naming an aggregate result.
+  Descending `value` plus `limit` ranks groups; descending `amount_eur` plus `limit`
+  ranks listed transactions. Ties use ascending group keys or transaction IDs.
+- Aggregation runs over all matching rows before result limits. Result totals and
+  `truncated` make omitted rows explicit. Limits default to configuration and cannot
+  exceed the configured ceiling. Projection and sort columns remain allowlisted.
+- Monetary sums use sufficient Decimal precision, independently of ambient context.
+  Monetary means are arithmetic means rounded half-up to cents (a documented output
+  convention). Pandas/NumPy floating-point means are not used. Extrema preserve Decimal
+  or date/time types. Empty selections have sum/count zero, mean/extrema null, and no
+  grouped rows. This differs from having no usable source data, which is an error.
+- Dependencies must be resolved by the future orchestrator before invoking a component.
+  Arbitrary expressions, SQL, distinct counts, percentile calculations and a dedicated
+  net-flow operation are unsupported. Incoming/outgoing results remain separate.
+
+Verified policy configuration (`rules/compliance_rules.yaml`):
+
+| Rule | Completed transaction condition | Reference |
+| --- | --- | --- |
+| R01 | Any direction, EUR amount >= 10,000.00 | p.1 §2 |
+| R02 | OUT, HIGH customer risk, EUR amount >= 5,000.00 | p.1 §2 |
+| R03 | OUT WIRE, BR or SG counterparty, EUR amount >= 3,000.00 | p.1 §2; p.2 §4 |
+| R04 | Same customer/local date, at least 3 IN CASH deposits totaling >= EUR 10,000.00 | p.2 §5 |
+| R05 | OUT, KYC PENDING or EXPIRED, any amount | p.3 §7 |
+| R06 | OUT, account RESTRICTED, any amount/channel/currency/risk level | p.3 §8 |
+
+Policy scope is November 1–30, 2026, Europe/Rome calendar dates. Thresholds use the
+already rounded EUR amount. YAML contains conditions, grouped count/sum predicates,
+review actions and exact source metadata/quotations, plus scope, aggregation,
+escalation and reporting conventions from §§1, 6, 9–12. All four PDF pages were reviewed
+visually and with native text or local image OCR; all 13 quotations were separately
+matched to their source page after whitespace normalization.
+
+The loader uses `yaml.safe_load`, strict schemas and semantic checks. It rejects
+duplicate keys, aliases/anchors, executable tags, incomplete rule sets, conflicting
+source IDs, invalid page/section combinations, unsupported operations and incorrect
+group windows. A SHA-256 digest binds the reviewed rules to the original PDF; a changed
+PDF requires re-verification. The digest does not certify edits to the YAML conditions:
+condition/quotation truth requires policy review and independent tests. Programmatic
+rule objects are trusted reviewed configuration, never LLM-generated rules.
+
+The engine evaluates conjunctions and grouped count/EUR-sum predicates without special
+threshold logic per rule ID. It evaluates all six rules over the full eligible data,
+then applies requested display filters, period and rule selection. Selecting R03
+retains other matches on the same transaction. R04 keeps every contributing ID even
+when only one transaction is displayed. Duplicate records cannot inflate groups.
+Requests beyond verified policy dates are rejected; extra source dates are excluded
+with an explicit warning. Missing facts fail validation and are never treated as safe.
+
+Findings retain customer/transaction IDs, distinct matches, computed facts and policy
+references. Two or more rules give HIGH priority, one gives MEDIUM. No flag is not a
+safety guarantee, and flags neither prove fraud nor block accounts. HIGH findings sort
+first, then transaction ID; limits apply after evaluation and preserve total counts.
+
+Independent source-data checks use stdlib CSV, rational arithmetic and integer cents,
+without the production loader/converter/evaluator. The supplied data yields 57 unique
+flagged transactions: R01=1, R02=2, R03=3, R04=3, R05=38, R06=10. All are MEDIUM; synthetic
+tests cover overlapping rules and HIGH priority. R04's C006 group on November 27 has
+T00608/T00609/T00610 totaling EUR 10,500.00. T00611 triggers R03 for its BR outgoing WIRE.
+
 ## Architecture and remaining work
 
 The approved design is in `AGENTS.md` and `assets/financial_risk_architecture.png`.
@@ -283,9 +385,10 @@ their policy evidence. The response builder will preserve computed values while
 checking any generated explanation. No rules will be derived from retrieved text at
 runtime.
 
-The current tests do not evaluate the six rules, implement the financial query engine,
-verify actual citations, test live LLM routing, index PDFs or demonstrate an end-to-end
-natural-language application. Those checks accompany their implementation phases.
+The current tests do not implement general citation-support validation, live LLM
+routing, PDF indexing or an end-to-end natural-language application. Those checks
+accompany their implementation phases. Phase 3 only inspects the policy to verify
+rules; no Phase 4 ingestion/retrieval code or vector index has been added.
 BM25Plus/RRF follow the semantic baseline, and reranking remains optional.
 
 ## Phase 1 readiness verification

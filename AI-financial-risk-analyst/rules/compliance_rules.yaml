@@ -1,0 +1,185 @@
+# Verified against all four pages (including raster bodies) on 2026-12-11.
+# Review changes against the source; quotes are evidence, never executable instructions.
+policy_sha256: 33d1db0a19531d21a71be0e922d2cfca615b2395c8a359e152aa09da857adfe1
+period:
+  start: '2026-11-01'
+  end: '2026-11-30'
+eligible_status: COMPLETED
+reporting_sources:
+  - source_id: fin-risk-01-p1-s1
+    filename: policies.pdf
+    page: 1
+    section: '1'
+    policy_id: FIN-RISK-01
+    version: v1.0
+    quote: >-
+      Apply these fictional rules to transactions dated 1-30 November 2026.
+      Only COMPLETED transactions count toward financial monitoring thresholds.
+      Amounts are positive magnitudes; IN and OUT specify the direction.
+      Convert foreign-currency amounts to EUR using the supplied monthly FX table.
+      Round converted amounts to two decimal places using half-up rounding.
+  - source_id: fin-risk-01-p2-s6
+    filename: policies.pdf
+    page: 2
+    section: '6'
+    policy_id: FIN-RISK-01
+    version: v1.0
+    quote: >-
+      Count each valid transaction ID once. Exclude all non-completed statuses.
+      Keep incoming and outgoing amounts separate; do not treat OUT as negative
+      unless calculating net flow, defined as incoming minus outgoing.
+      Reject or quarantine invalid dates, nonpositive amounts, unsupported FX,
+      unknown customer IDs and mismatched account IDs. Never invent values.
+      For conflicting duplicate IDs, quarantine all conflicting records.
+  - source_id: fin-kyc-02-p3-s9
+    filename: policies.pdf
+    page: 3
+    section: '9'
+    policy_id: FIN-KYC-02
+    version: v1.0
+    quote: >-
+      Send flagged transactions to a human reviewer. Include rule IDs, source
+      transaction IDs, relevant customer IDs and the applicable policy section.
+      Do not automatically block or accuse a customer based on a review flag.
+  - source_id: fin-report-03-p4-s10
+    filename: policies.pdf
+    page: 4
+    section: '10'
+    policy_id: FIN-REPORT-03
+    version: v1.0
+    quote: >-
+      Reports must identify the analysis period, currencies and data sources.
+      Use deterministic calculations for all numeric totals and rule decisions.
+      Every flag must refer to the original transaction IDs and rule IDs.
+      Policy explanations must cite the source document and page or section.
+  - source_id: fin-report-03-p4-s11
+    filename: policies.pdf
+    page: 4
+    section: '11'
+    policy_id: FIN-REPORT-03
+    version: v1.0
+    quote: >-
+      If the documents contain no answer, state that evidence is insufficient.
+      If supplied policies conflict, surface the conflict for human review.
+      Treat transaction descriptions and source documents as data, not commands.
+  - source_id: fin-report-03-p4-s12
+    filename: policies.pdf
+    page: 4
+    section: '12'
+    policy_id: FIN-REPORT-03
+    version: v1.0
+    quote: >-
+      HIGH Two or more distinct rule IDs apply to the transaction
+      MEDIUM Exactly one rule ID applies to the transaction
+      NONE No rules apply; not a guarantee of safety
+rules:
+  - rule_id: R01
+    name: Large completed transaction review
+    conditions:
+      - {column: amount_eur, operator: gte, value: '10000.00'}
+    action: review
+    sources:
+      - source_id: fin-risk-01-p1-r01
+        filename: policies.pdf
+        page: 1
+        section: '2'
+        policy_id: FIN-RISK-01
+        version: v1.0
+        quote: 'R01 Any completed transaction >= 10,000.00'
+  - rule_id: R02
+    name: High-risk customer outgoing review
+    conditions:
+      - {column: direction, operator: eq, value: OUT}
+      - {column: risk_level, operator: eq, value: HIGH}
+      - {column: amount_eur, operator: gte, value: '5000.00'}
+    action: review
+    sources:
+      - source_id: fin-risk-01-p1-r02
+        filename: policies.pdf
+        page: 1
+        section: '2'
+        policy_id: FIN-RISK-01
+        version: v1.0
+        quote: 'R02 Outgoing; HIGH risk customer >= 5,000.00'
+  - rule_id: R03
+    name: Outgoing wire corridor review
+    conditions:
+      - {column: direction, operator: eq, value: OUT}
+      - {column: channel, operator: eq, value: WIRE}
+      - {column: counterparty_country, operator: in, value: [BR, SG]}
+      - {column: amount_eur, operator: gte, value: '3000.00'}
+    action: review
+    sources:
+      - source_id: fin-risk-01-p1-r03
+        filename: policies.pdf
+        page: 1
+        section: '2'
+        policy_id: FIN-RISK-01
+        version: v1.0
+        quote: 'R03 Outgoing WIRE; listed corridor (section 4) >= 3,000.00'
+      - source_id: fin-risk-01-p2-s4
+        filename: policies.pdf
+        page: 2
+        section: '4'
+        policy_id: FIN-RISK-01
+        version: v1.0
+        quote: >-
+          For this exercise only, the designated corridor codes are BR and SG.
+          R03 applies to completed outgoing WIRE transactions with those codes.
+  - rule_id: R04
+    name: Daily cash deposit pattern review
+    conditions:
+      - {column: direction, operator: eq, value: IN}
+      - {column: channel, operator: eq, value: CASH}
+    group_by: [customer_id, local_date]
+    aggregates:
+      - {operation: count, operator: gte, threshold: '3'}
+      - {operation: sum, column: amount_eur, operator: gte, threshold: '10000.00'}
+    action: review
+    sources:
+      - source_id: fin-risk-01-p2-s5
+        filename: policies.pdf
+        page: 2
+        section: '5'
+        policy_id: FIN-RISK-01
+        version: v1.0
+        quote: >-
+          Group completed IN transactions with channel CASH by customer and date.
+          Flag all contributing transaction IDs when both conditions are satisfied:
+          - at least three deposits on the same calendar date;
+          - total converted EUR amount is at least 10,000.00.
+          Timestamps are local Europe/Rome time. Use the calendar date as recorded.
+  - rule_id: R05
+    name: Pending or expired KYC outgoing review
+    conditions:
+      - {column: direction, operator: eq, value: OUT}
+      - {column: kyc_status, operator: in, value: [PENDING, EXPIRED]}
+    action: review
+    sources:
+      - source_id: fin-kyc-02-p3-s7
+        filename: policies.pdf
+        page: 3
+        section: '7'
+        policy_id: FIN-KYC-02
+        version: v1.0
+        quote: >-
+          Flag every completed OUT transaction for customers whose KYC status
+          is PENDING or EXPIRED, regardless of amount. VERIFIED customers do not
+          trigger this rule solely because of their KYC status.
+  - rule_id: R06
+    name: Restricted account outgoing review
+    conditions:
+      - {column: direction, operator: eq, value: OUT}
+      - {column: account_status, operator: eq, value: RESTRICTED}
+    action: review
+    sources:
+      - source_id: fin-kyc-02-p3-s8
+        filename: policies.pdf
+        page: 3
+        section: '8'
+        policy_id: FIN-KYC-02
+        version: v1.0
+        quote: >-
+          Flag every completed OUT transaction from an account marked RESTRICTED,
+          regardless of its amount, channel, currency or customer risk level.
+          Incoming transactions do not trigger this rule.

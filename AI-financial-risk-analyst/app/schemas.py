@@ -222,6 +222,20 @@ class Filter(Contract):
         return self
 
 
+def categorical_scope(column: str, filters: list[Filter]) -> set[str]:
+    """Infer possible enum values from validated AND filters, including exclusions."""
+    remaining = set(get_args(_CATEGORY_TYPES[column]))
+    for condition in filters:
+        if condition.column != column:
+            continue
+        values = set(condition.value) if isinstance(condition.value, list) else {condition.value}
+        if condition.operator in {"eq", "in"}:
+            remaining.intersection_update(values)
+        elif condition.operator in {"ne", "not_in"}:
+            remaining.difference_update(values)
+    return remaining
+
+
 class Sort(Contract):
     column: Column | Literal["value"]
     direction: Literal["asc", "desc"] = "desc"
@@ -260,13 +274,7 @@ class FinancialTask(TaskBase):
             if self.operation in {"min", "max"} and self.column not in _ORDERED_COLUMNS:
                 raise ValueError("Min and max require a monetary, date or timestamp target")
             if self.column == "amount" and self.operation != "count" and "currency" not in self.group_by:
-                single_currency = any(
-                    item.column == "currency" and (
-                        item.operator == "eq" or
-                        (item.operator == "in" and isinstance(item.value, list) and len(set(item.value)) == 1)
-                    ) for item in self.filters
-                )
-                if not single_currency:
+                if len(categorical_scope("currency", self.filters)) > 1:
                     raise ValueError("Original-currency amounts require one currency or grouping by currency")
         allowed_sort = set(get_args(Column)) if self.operation == "list" else set(self.group_by) | {"value"}
         if any(item.column not in allowed_sort for item in self.sort_by):
@@ -391,6 +399,8 @@ class ComplianceRule(Contract):
 
 class RuleSet(Contract):
     period: DateRange
+    policy_sha256: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")] | None = None
+    reporting_sources: list[PolicyReference] = Field(default_factory=list)
     eligible_status: Literal["COMPLETED"] = "COMPLETED"
     rules: Annotated[list[ComplianceRule], Field(min_length=1, max_length=6)]
 
@@ -462,13 +472,25 @@ class RiskFinding(Contract):
 ResultValue: TypeAlias = Text | int | ExactDecimal | ISODate | LocalDateTime | None
 
 
+class AnalysisContext(Contract):
+    period: DateRange | None
+    source_files: list[Text]
+    input_currencies: list[Currency]
+    reporting_currency: Currency | None = "EUR"
+    statuses: list[TransactionStatus]
+    data_status: Literal["ready", "partial"]
+    warnings: list[Text] = Field(default_factory=list)
+
+
 class FinancialResult(Contract):
     kind: Literal["financial"]
     task_id: Identifier
     operation: Operation
+    column: Column | None = None
     rows: Annotated[list[dict[str, ResultValue]], Field(max_length=MAX_RESULT_ROWS)]
     total_rows: int = Field(ge=0)
     truncated: bool = False
+    context: AnalysisContext | None = None
 
     @model_validator(mode="after")
     def check_row_count(self) -> Self:
@@ -483,6 +505,9 @@ class RiskResult(Contract):
     findings: Annotated[list[RiskFinding], Field(max_length=MAX_RESULT_ROWS)]
     total_flagged: int = Field(ge=0)
     evaluated_transactions: int = Field(ge=0)
+    truncated: bool = False
+    context: AnalysisContext | None = None
+    policy_sources: list[PolicyReference] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def check_counts(self) -> Self:
@@ -490,6 +515,8 @@ class RiskResult(Contract):
             raise ValueError("Flagged counts must fit the number of evaluated transactions")
         if len({item.transaction_id for item in self.findings}) != len(self.findings):
             raise ValueError("Risk findings must have unique transaction IDs")
+        if self.truncated != (len(self.findings) < self.total_flagged):
+            raise ValueError("Risk truncation metadata must agree with the total flagged count")
         return self
 
 

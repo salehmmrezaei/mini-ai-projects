@@ -1,1 +1,1 @@
-"""Deterministic financial analysis and compliance evaluation (Phase 3)."""
+"""Validated Pandas analysis, verified YAML rules and deterministic review findings."""
