@@ -23,7 +23,7 @@ def chunk_pages(pages: list[PolicyPage], max_chars: int = 1800) -> list[PolicyCh
         raise ValueError('Chunk budget must be at least 200 characters')
     chunks = []
     for page in pages:
-        starts = list(re.finditer(r'(?m)^\s*(\d{1,2})\.\s+[^\n]+', page.text))
+        starts = list(re.finditer(r'(?m)^[ \t]*(\d{1,2})\.[ \t]+[^\n]+', page.text))
         blocks = [('header', page.text[:starts[0].start()])] if starts else [('page', page.text)]
         for i, match in enumerate(starts):
             blocks.append((match.group(1), page.text[match.start():starts[i+1].start() if i+1 < len(starts) else len(page.text)]))
@@ -34,9 +34,12 @@ def chunk_pages(pages: list[PolicyPage], max_chars: int = 1800) -> list[PolicyCh
             for line in block.strip().splitlines():
                 for offset in range(0, max(1, len(line)), max_chars):
                     segment = line[offset:offset+max_chars]
-                    if len(current) + len(segment) + 1 > max_chars:
-                        parts.append(current.strip()); current = ''
-                    current += segment + '\n'
+                    candidate = current + '\n' + segment if current else segment
+                    if len(candidate) > max_chars:
+                        if current.strip(): parts.append(current.strip())
+                        current = segment
+                    else:
+                        current = candidate
             if current.strip(): parts.append(current.strip())
             for position, text in enumerate(parts):
                 identity = f'{page.filename}:{page.document_sha256}:{page.page}:{section}:{position}:{text}'

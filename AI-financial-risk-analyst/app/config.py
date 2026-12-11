@@ -23,6 +23,8 @@ MONEY_ROUNDING = ROUND_HALF_UP
 DEFAULT_RESULT_LIMIT = 100
 MAX_RESULT_ROWS = 1000
 MAX_TASKS = 8
+ROUTER_PROBE_CONTEXT = 8192
+MAX_ROUTER_REQUEST_CHARS = 4000
 
 
 class Settings(BaseModel):
@@ -39,6 +41,9 @@ class Settings(BaseModel):
     rules_path: Path = Path("rules/compliance_rules.yaml")
 
     ollama_host: str = "http://127.0.0.1:11434"
+    router_prompt_path: Path = Path("app/prompts/task_router.txt")
+    router_num_ctx: int = Field(default=ROUTER_PROBE_CONTEXT, ge=512, le=ROUTER_PROBE_CONTEXT)
+    router_num_predict: int = Field(default=1024, ge=64, le=2048)
     router_model: str = DEFAULT_LLM_MODEL
     generator_model: str = DEFAULT_LLM_MODEL
     router_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
@@ -70,7 +75,7 @@ class Settings(BaseModel):
 
     @field_validator(
         "project_root", "data_dir", "processed_dir", "vector_store_dir", "rules_path",
-        "embedding_model_path", "reranker_model_path", "tessdata_dir", mode="before",
+        "embedding_model_path", "reranker_model_path", "tessdata_dir", "router_prompt_path", mode="before",
     )
     @classmethod
     def reject_empty_paths(cls, value: object) -> object:
@@ -120,7 +125,7 @@ class Settings(BaseModel):
         object.__setattr__(self, "project_root", root)
         for name in (
             "data_dir", "processed_dir", "vector_store_dir", "rules_path",
-            "embedding_model_path", "reranker_model_path", "tessdata_dir",
+            "embedding_model_path", "reranker_model_path", "tessdata_dir", "router_prompt_path",
         ):
             path = getattr(self, name)
             if path is not None:

@@ -91,3 +91,22 @@ def test_source_change_blocks_exact_evidence(tmp_path):
     (tmp_path/'policies.pdf').write_bytes(b'changed source')
     with pytest.raises(ValueError, match='changed'):
         retriever.exact_rule_evidence(['R01'])
+
+
+def test_exact_character_boundary_never_emits_empty_or_oversize_chunks():
+    page=PolicyPage('test.pdf','a'*64,1,'x'*200+'\n'+'y'*400,'native')
+    chunks=chunk_pages([page],200)
+    assert all(0<len(c.text)<=200 for c in chunks)
+    assert ''.join(c.text for c in chunks)=='x'*200+'y'*400
+    assert chunks==chunk_pages([page],200)
+
+
+def test_uninitialized_and_interrupted_indexes_fail_explicitly(tmp_path):
+    from app.retrieval.vector_store import IndexNotInitializedError
+    store=PolicyVectorStore(tmp_path/'new','test')
+    with pytest.raises(IndexNotInitializedError): store.search([1.0,0.0],1)
+    chunks=chunk_pages([PolicyPage('test.pdf','a'*64,1,'Example evidence','native')])
+    store.replace_document(chunks,lambda texts:[[1.0,0.0] for _ in texts])
+    assert store.search([1.0,0.0],1)
+    store.collection.modify(metadata={**store.collection.metadata,'index_ready':False})
+    with pytest.raises(IndexNotInitializedError): store.search([1.0,0.0],1)
