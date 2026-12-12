@@ -88,6 +88,8 @@ def test_cli_json_workflow_with_mocked_router(monkeypatch,capsys):
     from app.generation.task_router import TaskRouter,validate_plan
     monkeypatch.setattr(TaskRouter,'route',lambda self,request: validate_plan({'kind':'execute','tasks':[
         {'kind':'financial','task_id':'f','operation':'count'}]}))
+    monkeypatch.setattr('app.generation.response_generator.ResponseGenerator.measure', lambda *args: {'prompt_tokens':400,'required_tokens':1040})
+    monkeypatch.setattr('app.generation.response_generator.ResponseGenerator.generate', lambda self,context: {'claim_ids':[c.claim_id for c in context.claims]})
     assert main(['count transactions'])==0
     payload=json.loads(capsys.readouterr().out)
     assert payload['results'][0]['rows'][0]['value']==556

@@ -1,4 +1,4 @@
-"""Execute validated plans in order and preserve computed results without generation."""
+"""Execute validated plans in order, then build grounded responses without changing results."""
 from __future__ import annotations
 import logging
 import time
@@ -13,13 +13,19 @@ from app.schemas import (ExecutionPlan, ClarificationPlan, UnsupportedPlan, Fina
 logger = logging.getLogger(__name__)
 
 class Orchestrator:
-    def __init__(self, state: ApplicationState, router: TaskRouter | None = None) -> None:
+    def __init__(self, state: ApplicationState, router: TaskRouter | None = None, generator=None) -> None:
         self.state = state
+        self.generator = generator
         self.router = router or TaskRouter(state.settings, available_columns=list(state.data.analytical_data.columns))
 
     def run(self, request: str, request_id: str = 'request') -> ResponseEnvelope:
         try:
-            return self.execute_plan(self.router.route(request), request_id)
+            plan = self.router.route(request)
+            base = self.execute_plan(plan, request_id)
+            if isinstance(plan, ExecutionPlan) and base.results:
+                from app.generation.response_builder import ResponseBuilder
+                return ResponseBuilder(self.state.settings,self.generator).build(base,plan,self.state.rules,request)
+            return base
         except Exception as error:
             logger.warning('routing_failed', extra={'event': 'routing_failed', 'error_type': type(error).__name__})
             return error_response(request_id, error, 'routing')
@@ -57,7 +63,7 @@ class Orchestrator:
                         result = PolicyEvidenceResult(kind='policy_evidence', task_id=task.task_id, evidence_status='exact',
                                                        sources=self.state.exact_evidence(sorted(ids)))
                     elif risk_dependencies:
-                        result = PolicyEvidenceResult(kind='policy_evidence', task_id=task.task_id, evidence_status='insufficient_evidence')
+                        result = PolicyEvidenceResult(kind='policy_evidence', task_id=task.task_id, evidence_status='no_matching_rules')
                     else:
                         passages = self.state.get_retriever().search(task.question, task.top_k)
                         result = PolicyEvidenceResult(kind='policy_evidence', task_id=task.task_id,
