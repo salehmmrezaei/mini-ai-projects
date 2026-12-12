@@ -541,7 +541,7 @@ class PolicyPassage(Contract):
 class PolicyEvidenceResult(Contract):
     kind: Literal["policy_evidence"]
     task_id: Identifier
-    evidence_status: Literal["candidates", "exact", "insufficient_evidence"]
+    evidence_status: Literal["candidates", "exact", "insufficient_evidence", "no_matching_rules"]
     passages: Annotated[list[PolicyPassage], Field(max_length=20)] = Field(default_factory=list)
     sources: list[PolicyReference] = Field(default_factory=list)
 
@@ -567,6 +567,20 @@ class ErrorDetail(Contract):
     message: Text
 
 
+class ExplanationSelection(Contract):
+    claim_ids: Annotated[list[Identifier], Field(min_length=1, max_length=12)]
+
+
+class GenerationInfo(Contract):
+    status: Literal["validated", "failed", "insufficient_evidence"]
+    prompt_tokens: int | None = Field(default=None, ge=0)
+    required_tokens: int | None = Field(default=None, ge=0)
+    configured_tokens: int = Field(ge=1)
+    context_claims: int = Field(default=0, ge=0)
+    omitted_claims: int = Field(default=0, ge=0)
+    claim_ids: list[Identifier] = Field(default_factory=list)
+
+
 class ResponseEnvelope(Contract):
     """Structural checks only; execution/evidence consistency is a later validator."""
 
@@ -575,6 +589,8 @@ class ResponseEnvelope(Contract):
     results: Annotated[list[TaskResult], Field(max_length=MAX_TASKS)] = Field(default_factory=list)
     message: Text | None = None
     explanation: Text | None = None
+    citations: list[PolicyReference] = Field(default_factory=list)
+    generation: GenerationInfo | None = None
     questions: Annotated[list[Text], Field(max_length=3)] = Field(default_factory=list)
     errors: list[ErrorDetail] = Field(default_factory=list)
 
@@ -592,7 +608,9 @@ class ResponseEnvelope(Contract):
             raise ValueError("Error responses require structured error details")
         if self.status in {"unsupported", "insufficient_evidence"} and not self.message:
             raise ValueError("Unsupported or insufficient evidence responses require an explanation")
-        if self.status not in {"success", "partial"} and self.results:
+        if self.status not in {"success", "partial"} and self.results and not (
+            self.status == "insufficient_evidence" and all(isinstance(item, PolicyEvidenceResult) for item in self.results)
+        ):
             raise ValueError("Only success and partial responses may contain computed results")
         if self.errors and self.status not in {"partial", "invalid_input", "execution_error"}:
             raise ValueError("Errors belong in partial or error responses")

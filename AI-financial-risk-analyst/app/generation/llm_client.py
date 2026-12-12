@@ -1,4 +1,4 @@
-"""Bounded local Ollama HTTP calls and measured routing context checks."""
+"""Bounded local Ollama calls with measured routing and generation contexts."""
 from __future__ import annotations
 import json
 import logging
@@ -15,8 +15,15 @@ class LLMError(RuntimeError):
         super().__init__(message)
 
 class OllamaClient:
-    def __init__(self, settings: Settings | None = None) -> None:
+    def __init__(self, settings: Settings | None = None, *, role: str = "router") -> None:
         self.settings = settings or Settings.from_env()
+        if role not in {'router', 'generator'}:
+            raise ValueError('Unknown local inference role')
+        self.role = role
+        self.model = self.settings.router_model if role == 'router' else self.settings.generator_model
+        self.context_limit = self.settings.router_num_ctx if role == 'router' else self.settings.num_ctx
+        self.output_limit = self.settings.router_num_predict if role == 'router' else self.settings.num_predict
+        self.timeout = self.settings.router_timeout_seconds if role == 'router' else self.settings.generator_timeout_seconds
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         self._model_checked = False
         self.last_budget: dict[str, int] = {}
@@ -27,7 +34,7 @@ class OllamaClient:
                                          headers={'Content-Type': 'application/json'})
         for attempt in range(self.settings.max_retries + 1):
             try:
-                with self.opener.open(request, timeout=self.settings.router_timeout_seconds) as response:
+                with self.opener.open(request, timeout=self.timeout) as response:
                     content = response.read(1_000_001)
                 if len(content) > 1_000_000:
                     raise LLMError('invalid_llm_response', 'Local model response exceeded the size bound')
@@ -49,29 +56,29 @@ class OllamaClient:
         if self._model_checked:
             return
         names = {item.get('name', item.get('model')) for item in self._request('/api/tags').get('models', [])}
-        if self.settings.router_model not in names:
-            raise LLMError('model_unavailable', 'Configured router model is not installed; no download attempted')
+        if self.model not in names:
+            raise LLMError('model_unavailable', 'Configured local model is not installed; no download attempted')
         self._model_checked = True
 
-    def measure_context(self, prompt: str, schema: dict) -> dict[str, int]:
+    def measure_context(self, prompt: str, schema: dict, *, enforce: bool = True) -> dict[str, int]:
         self.ensure_model()
         probe = self._request('/api/chat', self._payload(prompt, schema, ROUTER_PROBE_CONTEXT, 1))
         count = probe.get('prompt_eval_count')
         if type(count) is not int or count < 1:
-            raise LLMError('context_measurement_failed', 'Ollama did not report routing prompt token usage')
-        required = count + self.settings.router_num_predict + 128
-        self.last_budget = {'prompt_tokens': count, 'reserved_output_tokens': self.settings.router_num_predict,
+            raise LLMError('context_measurement_failed', 'Ollama did not report prompt token usage')
+        required = count + self.output_limit + 128
+        self.last_budget = {'prompt_tokens': count, 'reserved_output_tokens': self.output_limit,
                             'safety_tokens': 128, 'required_tokens': required,
-                            'configured_tokens': self.settings.router_num_ctx}
+                            'configured_tokens': self.context_limit}
         # Single-message prompts cannot silently drop a whole schema message. A probe
         # at/near its 8192-token ceiling is rejected as potentially truncated.
-        if required > ROUTER_PROBE_CONTEXT or required > self.settings.router_num_ctx:
-            raise LLMError('routing_context_too_small',
-                           f'Routing requires at least {required} context tokens; configured {self.settings.router_num_ctx}')
+        if required > ROUTER_PROBE_CONTEXT or (enforce and required > self.context_limit):
+            raise LLMError(('routing' if self.role == 'router' else 'generator') + '_context_too_small',
+                           f'{self.role.capitalize()} requires at least {required} context tokens; configured {self.context_limit}')
         return dict(self.last_budget)
 
     def _payload(self, prompt: str, schema: dict, context: int, output: int) -> dict:
-        return {'model': self.settings.router_model, 'messages': [{'role': 'user', 'content': prompt}],
+        return {'model': self.model, 'messages': [{'role': 'user', 'content': prompt}],
                 'format': schema, 'stream': False, 'think': self.settings.think,
                 'options': {'num_ctx': context, 'num_predict': output, 'temperature': self.settings.temperature}}
 
@@ -89,4 +96,18 @@ class OllamaClient:
             raise LLMError('invalid_llm_response', 'Local model omitted its structured plan')
         logger.info('routing_completed', extra={'event': 'routing_completed', 'prompt_tokens': budget['prompt_tokens'],
                                               'duration_seconds': time.perf_counter() - started})
+        return content
+
+    def generate_json(self, prompt: str, schema: dict, budget: dict[str, int]) -> str:
+        """Use a previously measured, bounded context without silently truncating it."""
+        if budget['required_tokens'] > self.context_limit:
+            raise LLMError('generator_context_too_small', 'Measured generation context exceeds configuration')
+        response = self._request('/api/chat', self._payload(prompt, schema, self.context_limit, self.output_limit))
+        if response.get('prompt_eval_count') != budget['prompt_tokens']:
+            raise LLMError('context_measurement_failed', 'Generation input token count changed')
+        if response.get('done_reason') != 'stop' or response.get('message', {}).get('thinking'):
+            raise LLMError('incomplete_llm_response', 'Grounded generation did not finish normally')
+        content = response.get('message', {}).get('content')
+        if not isinstance(content, str):
+            raise LLMError('invalid_llm_response', 'Generator omitted its structured response')
         return content

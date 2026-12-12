@@ -45,6 +45,8 @@ class Settings(BaseModel):
     router_num_ctx: int = Field(default=ROUTER_PROBE_CONTEXT, ge=512, le=ROUTER_PROBE_CONTEXT)
     router_num_predict: int = Field(default=1024, ge=64, le=2048)
     router_model: str = DEFAULT_LLM_MODEL
+    generator_prompt_path: Path = Path("app/prompts/response_generator.txt")
+    context_max_claims: int = Field(default=6, ge=1, le=12)
     generator_model: str = DEFAULT_LLM_MODEL
     router_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
     generator_timeout_seconds: float = Field(default=60.0, gt=0, le=120)
@@ -75,7 +77,7 @@ class Settings(BaseModel):
 
     @field_validator(
         "project_root", "data_dir", "processed_dir", "vector_store_dir", "rules_path",
-        "embedding_model_path", "reranker_model_path", "tessdata_dir", "router_prompt_path", mode="before",
+        "embedding_model_path", "reranker_model_path", "tessdata_dir", "router_prompt_path", "generator_prompt_path", mode="before",
     )
     @classmethod
     def reject_empty_paths(cls, value: object) -> object:
@@ -125,7 +127,7 @@ class Settings(BaseModel):
         object.__setattr__(self, "project_root", root)
         for name in (
             "data_dir", "processed_dir", "vector_store_dir", "rules_path",
-            "embedding_model_path", "reranker_model_path", "tessdata_dir", "router_prompt_path",
+            "embedding_model_path", "reranker_model_path", "tessdata_dir", "router_prompt_path", "generator_prompt_path",
         ):
             path = getattr(self, name)
             if path is not None:

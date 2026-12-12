@@ -1,11 +1,11 @@
 # Local Financial Risk Analyst
 
 A local Python application for the fictional NovaFin assessment dataset. Financial
-calculations and review decisions will be deterministic; local models will interpret
+calculations and review decisions are deterministic; local models interpret
 requests and explain cited evidence. These training policies are not a real compliance
 framework.
 
-## Current scope: Phases 1–5
+## Current scope: Phases 1–6
 
 Implemented:
 
@@ -20,10 +20,9 @@ Implemented:
 - Deterministic financial queries, reviewed YAML compliance rules, and a generic
   transaction/grouped rule evaluator with references and multiple rule matches.
 
-The local router, orchestrator and minimal JSON CLI are implemented. Phase 6 generated
-explanations and full response-support validation remain unimplemented and start only
-after review. Package `__init__.py` files mark the remaining module boundaries;
-they contain no placeholder processing engines.
+The local router, orchestrator, grounded response builder and JSON CLI are implemented.
+Phase 6 combines measured context, controlled local generation and claim/citation
+validation. Phase 7 remains outside the current scope.
 
 ## Setup and tests
 
@@ -105,7 +104,7 @@ files are moved or copied into `data/raw/` during setup.
 | Router / generator timeout | 30 / 60 seconds |
 | Maximum retries | 1, with a configuration ceiling of 2 |
 | Temperature / thinking | 0 / disabled |
-| Future generator context / maximum output / input budget | 2048 / 512 / 1536 tokens |
+| Generator context / maximum output / input budget | 2048 / 512 / 1536 tokens |
 | Result limit / absolute result ceiling | 100 / 1000 rows |
 | Retrieval top-k | 4 |
 | Keyword search / reranker | Disabled until implemented |
@@ -379,14 +378,13 @@ T00608/T00609/T00610 totaling EUR 10,500.00. T00611 triggers R03 for its BR outg
 ## Architecture and remaining work
 
 The approved design is in `AGENTS.md` and `assets/financial_risk_architecture.png`.
-After initialization, validated plans will drive deterministic analysis/rules and
+After initialization, validated plans drive deterministic analysis/rules and
 local policy retrieval. Hybrid requests evaluate verified rules first and then obtain
-their policy evidence. The response builder will preserve computed values while
-checking any generated explanation. No rules will be derived from retrieved text at
-runtime.
+their policy evidence. The response builder preserves computed values while
+checking generated claim selections. No executable rules are derived from retrieved text.
 
-The tests now cover local routing and the minimal request-to-execution JSON workflow.
-Generated explanations and general citation-support validation belong to Phase 6.
+Tests cover local routing, deterministic execution, grounded response construction
+and claim/citation support validation.
 Policy indexing and retrieval remain available independently of generation.
 BM25Plus/RRF follow the semantic baseline, and reranking remains optional.
 
@@ -466,7 +464,7 @@ and arbitrary overlapping native/image text layers are not comprehensively suppo
 the supplied document's four layouts are verified.
 
 BM25Plus, RRF and optional cross-encoder reranking are deferred. The implemented baseline
-is semantic retrieval plus independent exact rule evidence. The Phase 5 CLI now connects these components; answer generation remains deferred.
+is semantic retrieval plus independent exact rule evidence. The CLI connects these components; Phase 6 adds grounded response construction below.
 
 
 ## Phase 5 minimal CLI and routing
@@ -507,7 +505,7 @@ IDs for exact evidence. Selected risk display limits retain grouped contributing
 Data-quality tasks return the initialization reports. No arbitrary Python, SQL, shell,
 external tools or agent frameworks are executed.
 
-Routing context is separate from the future generator settings:
+Routing context is separate from the generator settings:
 
 | Setting | Default |
 | --- | --- |
@@ -535,10 +533,9 @@ or records. Initialization, invalid plans, unavailable models, timeouts, missing
 and dependency failures become structured errors. CLI stdout is JSON; exit code is 0
 for success and 1 for other response states (argument-usage errors use argparse's 2).
 
-Phase 5 outputs preserve deterministic financial/risk values and return `policy_evidence`
-results: exact sources or candidate passages. They do not generate policy answers or
-risk narratives. The `explanation` field remains null. Semantic answer sufficiency,
-grounded prose, claim/citation validation and the full response builder remain Phase 6.
+The execution-only Phase 5 API preserves deterministic financial/risk values and return `policy_evidence`
+results: exact sources or candidate passages. Direct `execute_plan()` calls retain a null `explanation`. Phase 6 adds evidence checks,
+controlled explanations and response construction to `run()` and the CLI, as described below.
 Local-model intent interpretation is tested on representative requests, not formally
 verified for all natural-language paraphrases; invalid semantic plans fail closed.
 
@@ -563,3 +560,72 @@ The chunk-boundary correction avoids empty chunks and off-by-one budget handling
 including lines exactly at the limit. Chunk heading detection no longer consumes
 preceding newlines. Tests retain every non-whitespace character through long-line splits
 and verify bounded, stable, nonempty chunks.
+
+## Phase 6 grounded responses
+
+The same CLI commands now return an `explanation`, root `citations`, and `generation`
+metadata after deterministic execution. `execute_plan()` remains an execution-only API;
+`Orchestrator.run()` and the CLI include response construction. No Phase 7 retrieval
+extensions or demonstration package are implemented.
+
+The context builder creates a ledger from authoritative results and reviewed policy
+quotations. Financial values remain Decimal strings. Risk decisions, contributing
+transaction IDs, rule IDs and facts come from the deterministic engines. Local
+`qwen3:4b` produces a schema-constrained ordering of these claim IDs; templates and
+exact quotations render the explanation. It cannot supply free prose, amounts, risk
+decisions or arbitrary references. The validator rebuilds canonical claims and checks
+complete identity and claim-to-source associations, rather than accepting a known
+citation ID as proof of support. This deliberately conservative MVP produces controlled
+explanations and extractive policy answers, not unrestricted paraphrases or general
+natural-language entailment validation.
+
+Candidate passages must contain a reviewed quotation with matching document hash,
+filename, page and section. An English topic/vocabulary coverage check rejects requests
+outside the verified policy coverage, even when semantic search returns nearby text.
+It can conservatively abstain on unfamiliar paraphrases or supported policy text not
+included in the reviewed quote registry. Extra instructions embedded in retrieved text
+and transaction descriptions are excluded from the generation prompt; the generator
+receives only the canonical ledger, never the original request or arbitrary passages.
+Retrieved candidate text is still returned as untrusted evidence in structured results.
+
+| Generator setting | Default |
+| --- | --- |
+| `FINRISK_GENERATOR_MODEL` | `qwen3:4b` |
+| `FINRISK_NUM_CTX` | 2048 |
+| `FINRISK_NUM_PREDICT` | 512 |
+| `FINRISK_CONTEXT_BUDGET_TOKENS` | 1536 |
+| `FINRISK_CONTEXT_MAX_CLAIMS` | 6 |
+| `FINRISK_GENERATOR_PROMPT_PATH` | `app/prompts/response_generator.txt` |
+| `FINRISK_GENERATOR_TIMEOUT_SECONDS` | 60 per attempt |
+
+A local one-token probe measures the complete prompt and schema before generation.
+The input ceiling is the smaller of the configured input budget and context window
+minus reserved output and 128 safety tokens (1408 input tokens with defaults). Optional
+claims are removed and remeasured until they fit. Every answerable task and the first
+detailed risk finding must remain represented; otherwise generation fails safely.
+The generation call must report exactly the measured input count and finish normally.
+`generation` reports token usage, selected IDs and omitted claim count. Explanations may
+summarize only a subset; the full returned deterministic results are retained unchanged.
+Each measurement/pruning attempt adds local inference latency.
+
+Missing policy support yields `insufficient_evidence` for a policy-only response or
+`partial` when other tasks succeeded. No matching transactions or triggered rules is a
+successful deterministic finding, distinct from insufficient evidence and from an
+uninitialized vector index. Failed generation/validation yields `partial` with a
+`generation_failed` error, no explanation/citations, and the original results intact.
+
+Run `python -m pytest -q` for deterministic tests and
+`NOVAFIN_RUN_LIVE=1 python -m pytest -q tests/test_integration.py -s` for explicit local
+routing, generation and CLI integration. The live response cases cover financial totals,
+status-policy questions and transaction/rule/policy hybrid explanations. Unit tests also
+exercise budget pruning, provenance tampering, unsupported claims, prompt injection,
+missing evidence and generation failures. No runtime external AI services are used.
+
+Live probes found a router limitation: questions asking whether non-completed statuses
+belong in financial totals can produce unnecessary clarification or financial tasks,
+even with explicit policy wording. Both observed requests are retained as strict
+expected-failure live regression tests. The status-policy generation integration test
+starts from a validated policy plan to isolate Phase 6; the reporting-policy live test
+still covers real routing, retrieval and generation end to end. No answer is generated
+when routing requests clarification. Arbitrary natural-language intent is not formally
+verified by the factual response validator.
