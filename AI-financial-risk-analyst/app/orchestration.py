@@ -58,7 +58,7 @@ class Orchestrator:
                 elif isinstance(task, PolicyTask):
                     risk_dependencies = [completed[key] for key in task.depends_on if isinstance(completed[key], RiskResult)]
                     ids = set(task.rule_ids)
-                    ids.update(match.rule_id for dependency in risk_dependencies for finding in dependency.findings for match in finding.matches)
+                    ids.update(rule_id for dependency in risk_dependencies for rule_id in dependency.matched_rule_ids)
                     if ids:
                         result = PolicyEvidenceResult(kind='policy_evidence', task_id=task.task_id, evidence_status='exact',
                                                        sources=self.state.exact_evidence(sorted(ids)))

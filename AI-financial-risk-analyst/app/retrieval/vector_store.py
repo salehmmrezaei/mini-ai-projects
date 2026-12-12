@@ -42,3 +42,12 @@ class PolicyVectorStore:
                                        include=['documents', 'metadatas', 'distances'])
         return [{'chunk_id': key, 'text': text, **metadata, 'distance': distance}
                 for key, text, metadata, distance in zip(result['ids'][0], result['documents'][0], result['metadatas'][0], result['distances'][0])]
+
+    def documents(self) -> list[dict]:
+        """Return the same persistent corpus used by dense search, with stable order."""
+        if not self.collection.metadata.get('index_ready', False) or not self.collection.count():
+            raise IndexNotInitializedError('Policy index is uninitialized or incomplete')
+        result = self.collection.get(include=['documents', 'metadatas'])
+        return sorted([{'chunk_id': key, 'text': text, **metadata, 'distance': 0.0}
+                       for key,text,metadata in zip(result['ids'],result['documents'],result['metadatas'])],
+                      key=lambda item:item['chunk_id'])

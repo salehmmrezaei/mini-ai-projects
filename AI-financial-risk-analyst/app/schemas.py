@@ -503,6 +503,7 @@ class RiskResult(Contract):
     kind: Literal["risk"]
     task_id: Identifier
     findings: Annotated[list[RiskFinding], Field(max_length=MAX_RESULT_ROWS)]
+    matched_rule_ids: list[RuleID] = Field(default_factory=list)
     total_flagged: int = Field(ge=0)
     evaluated_transactions: int = Field(ge=0)
     truncated: bool = False
@@ -515,6 +516,17 @@ class RiskResult(Contract):
             raise ValueError("Flagged counts must fit the number of evaluated transactions")
         if len({item.transaction_id for item in self.findings}) != len(self.findings):
             raise ValueError("Risk findings must have unique transaction IDs")
+        displayed_rules = {m.rule_id for f in self.findings for m in f.matches}
+        if not self.matched_rule_ids and not self.truncated:
+            self.matched_rule_ids = sorted(displayed_rules)
+        if len(set(self.matched_rule_ids)) != len(self.matched_rule_ids):
+            raise ValueError('Matched-rule IDs must be unique')
+        if not self.truncated and set(self.matched_rule_ids) != displayed_rules:
+            raise ValueError('Untruncated rule summary must equal displayed matches')
+        if not displayed_rules <= set(self.matched_rule_ids):
+            raise ValueError("Matched-rule summary must include displayed evidence")
+        if self.truncated and not self.matched_rule_ids:
+            raise ValueError("Truncated risk results require complete matched-rule metadata")
         if self.truncated != (len(self.findings) < self.total_flagged):
             raise ValueError("Risk truncation metadata must agree with the total flagged count")
         return self

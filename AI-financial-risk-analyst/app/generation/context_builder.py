@@ -47,10 +47,12 @@ _TOPICS = {
     'evidence': {'insufficient','conflict','conflicting','untrusted','injection'},
     'scope': {'scope','effective','november'},
 }
-_STOP = set('what which when where why how is are was were do does did should would can must the a an of for to from in on and or with about by bank banks policy policies rule rules please explain summarize retrieve find show tell me applicable this these that those their its it each all any relevant supporting passages passage information requirements required require includes include identify specify details customer customers transaction transactions amount amounts total totals flow flows incoming outgoing out eur usd gbp chf compare calculate separately generate risk analysis financial data say says according handle handled handling treat treated treatment checks check review reviews triggers triggered flagged cite citation citations section sections source document documents id ids'.split())
+_STOP = set('what which when where why how is are was were do does did should would can must the a an of for to from in on and or with about by bank banks policy policies rule rules please explain summarize retrieve find show tell me applicable this these that those their its it each all any relevant supporting passages passage information requirements required require includes include identify specify details customer customers transaction transactions amount amounts total totals flow flows incoming outgoing out eur usd gbp chf compare calculate separately generate risk analysis financial data under contribute contributed retain other every only one written official guidance applicability explanation involving involved involve say says according handle handled handling treat treated treatment checks check review reviews triggers triggered flagged cite citation citations section sections source document documents id ids'.split())
 
 def _words(text: str) -> set[str]:
     text = re.sub(r"['’]s\b", '', text, flags=re.IGNORECASE)
+    aliases = {'settled':'completed','unsuccessful':'failed','turnover':'totals','guidelines':'guidance','payment':'transaction','payments':'transactions'}
+    text = re.sub(r'[A-Za-z]+',lambda match:aliases.get(match.group().lower(),match.group()),text)
     text = re.sub(r'\b[A-Za-z]+\d+\b', '', text)
     return set(re.findall(r'[a-z]+', text.lower()))
 
@@ -89,7 +91,7 @@ def policy_supported(question: str, references: list[PolicyReference], rules: Ru
         if word.endswith('ing') and len(word)>5: return word[:-3]
         if word.endswith('ed') and len(word)>4: return word[:-2]
         if word.endswith('s') and len(word)>3: return word[:-1]
-        return word
+        return word[:-1] if word.endswith('e') and len(word)>4 else word
     # Conservative closed-document coverage: unknown substantive terms abstain.
     if {stem(w) for w in words} - {stem(w) for w in vocabulary}:
         return []
@@ -141,7 +143,9 @@ def collect_claims(base: ResponseEnvelope, plan: ExecutionPlan, rules: RuleSet,
         elif isinstance(result, RiskResult):
             summary = (f'No matching eligible transactions for risk task {result.task_id}.' if not result.evaluated_transactions else
                        f'Risk task {result.task_id}: evaluated {result.evaluated_transactions} matching completed transactions; '
-                       f'{result.total_flagged} uniquely flagged; {len(result.findings)} findings returned.')
+                       f'{result.total_flagged} uniquely flagged; {len(result.findings)} findings returned. '
+                       f'Complete matched-rule summary: {", ".join(result.matched_rule_ids) or "none"}. '
+                       + ('Displayed findings are truncated; rule-specific policy evidence covers all matched rules. ' if result.truncated else ''))
             interpretation = [s for s in result.policy_sources if (s.page,s.section) in {(3,'9'),(4,'12')}]
             add(result.task_id, summary + ' Flags request human review, not automatic blocking or accusation; no flag is not a guarantee of safety.', interpretation)
             priority = [s for s in result.policy_sources if s.page == 4 and s.section == '12']

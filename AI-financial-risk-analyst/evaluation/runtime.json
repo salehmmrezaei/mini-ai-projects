@@ -1,0 +1,44 @@
+{
+  "python": "3.13.0",
+  "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+  "ollama": {
+    "version": "0.40.19"
+  },
+  "model": {
+    "name": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "4.0B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 2560,
+      "runner": "ggml"
+    }
+  },
+  "dependencies": {
+    "pandas": "3.1.2",
+    "pydantic": "2.14.4",
+    "PyYAML": "6.0.4",
+    "PyMuPDF": "1.28.2",
+    "sentence-transformers": "6.3.0",
+    "chromadb": "1.5.9",
+    "rank-bm25": "0.2.2",
+    "ollama": "0.6.5",
+    "pytest": "9.2.0"
+  },
+  "inputs": {
+    "data/customers.csv": "42cdfe6d21c936606be2f659382187f86ec29647d27cbbc525f0a4cb1b9fcbd0",
+    "data/.DS_Store": "fd2b9e5cdca381fa3c3b24278b39428b4a8f61ecb879239dcaaa57218ceb7a1b",
+    "data/policies.pdf": "33d1db0a19531d21a71be0e922d2cfca615b2395c8a359e152aa09da857adfe1",
+    "data/README.md": "b355d227c735e8048c7b30738984b76c472d3f015222dffdaadd70b1096b1c3c",
+    "data/user_requests.json": "ba3128fd0b4a4cee53a12ab5926e533639be9b349f477afb108e4ad1310f978e",
+    "data/fx_rates.csv": "5b6b4e656aa302208ef6ad573acb2b9b2401775237afe392caf184831cb8545a",
+    "data/transactions.csv": "b762ba6669c592d21ca812e947f6a84cb47e78b32cd00d563a106f807228950e"
+  }
+}
