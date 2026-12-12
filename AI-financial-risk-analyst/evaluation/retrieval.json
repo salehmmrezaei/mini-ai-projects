@@ -1,0 +1,960 @@
+{
+  "model": "qwen3:4b",
+  "settings": {
+    "project_root": "/Users/salehmmrezaei/Desktop/mini-projects/AI-financial-risk-analyst",
+    "data_dir": "/Users/salehmmrezaei/Desktop/mini-projects/AI-financial-risk-analyst/data",
+    "processed_dir": "/Users/salehmmrezaei/Desktop/mini-projects/AI-financial-risk-analyst/data/processed",
+    "vector_store_dir": "/Users/salehmmrezaei/Desktop/mini-projects/AI-financial-risk-analyst/data/vector_store",
+    "rules_path": "/Users/salehmmrezaei/Desktop/mini-projects/AI-financial-risk-analyst/rules/compliance_rules.yaml",
+    "ollama_host": "http://127.0.0.1:11434",
+    "router_prompt_path": "/Users/salehmmrezaei/Desktop/mini-projects/AI-financial-risk-analyst/app/prompts/task_router.txt",
+    "router_num_ctx": 8192,
+    "router_num_predict": 1024,
+    "router_model": "qwen3:4b",
+    "generator_prompt_path": "/Users/salehmmrezaei/Desktop/mini-projects/AI-financial-risk-analyst/app/prompts/response_generator.txt",
+    "context_max_claims": 6,
+    "generator_model": "qwen3:4b",
+    "router_timeout_seconds": 30.0,
+    "generator_timeout_seconds": 60.0,
+    "max_retries": 1,
+    "temperature": 0.0,
+    "think": false,
+    "num_ctx": 2048,
+    "num_predict": 512,
+    "context_budget_tokens": 1536,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_model_path": null,
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "reranker_model_path": null,
+    "local_files_only": true,
+    "enable_keyword_search": true,
+    "enable_reranker": false,
+    "retrieval_top_k": 4,
+    "rrf_constant": 60,
+    "tesseract_executable": "tesseract",
+    "tessdata_dir": null,
+    "ocr_language": "eng",
+    "ocr_dpi": 200,
+    "default_result_limit": 100,
+    "max_result_rows": 1000,
+    "log_level": "INFO"
+  },
+  "cases": [],
+  "oracle": {
+    "outgoing": "659984.27",
+    "incoming": "618815.26",
+    "rule_counts": {
+      "R05": 38,
+      "R06": 10,
+      "R03": 3,
+      "R01": 1,
+      "R02": 2,
+      "R04": 3
+    }
+  },
+  "retrieval": {
+    "queries": [
+      {
+        "query": "large transaction inclusive threshold",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.6672133749816567,
+        "locations": [
+          [
+            1,
+            "2"
+          ],
+          [
+            3,
+            "8"
+          ],
+          [
+            1,
+            "1"
+          ],
+          [
+            2,
+            "6"
+          ]
+        ]
+      },
+      {
+        "query": "large transaction inclusive threshold",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.013903708022553474,
+        "locations": [
+          [
+            1,
+            "2"
+          ],
+          [
+            1,
+            "header"
+          ],
+          [
+            4,
+            "12"
+          ],
+          [
+            3,
+            "8"
+          ]
+        ]
+      },
+      {
+        "query": "large transaction inclusive threshold",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.03399895899929106,
+        "locations": [
+          [
+            1,
+            "2"
+          ],
+          [
+            3,
+            "8"
+          ],
+          [
+            4,
+            "12"
+          ],
+          [
+            1,
+            "header"
+          ]
+        ]
+      },
+      {
+        "query": "BR SG outgoing wire corridor",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.007923084020148963,
+        "locations": [
+          [
+            2,
+            "4"
+          ],
+          [
+            2,
+            "header"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            3,
+            "9"
+          ]
+        ]
+      },
+      {
+        "query": "BR SG outgoing wire corridor",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0011663750046864152,
+        "locations": [
+          [
+            2,
+            "4"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            2,
+            "header"
+          ],
+          [
+            2,
+            "6"
+          ]
+        ]
+      },
+      {
+        "query": "BR SG outgoing wire corridor",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.006383249943610281,
+        "locations": [
+          [
+            2,
+            "4"
+          ],
+          [
+            2,
+            "header"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            2,
+            "6"
+          ]
+        ]
+      },
+      {
+        "query": "same calendar day cash deposits count three ten thousand",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.01329750003060326,
+        "locations": [
+          [
+            2,
+            "5"
+          ],
+          [
+            1,
+            "1"
+          ],
+          [
+            2,
+            "6"
+          ],
+          [
+            1,
+            "2"
+          ]
+        ]
+      },
+      {
+        "query": "same calendar day cash deposits count three ten thousand",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0014142909785732627,
+        "locations": [
+          [
+            2,
+            "5"
+          ],
+          [
+            1,
+            "1"
+          ],
+          [
+            2,
+            "6"
+          ]
+        ]
+      },
+      {
+        "query": "same calendar day cash deposits count three ten thousand",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0062887080130167305,
+        "locations": [
+          [
+            2,
+            "5"
+          ],
+          [
+            1,
+            "1"
+          ],
+          [
+            2,
+            "6"
+          ],
+          [
+            1,
+            "2"
+          ]
+        ]
+      },
+      {
+        "query": "failed reversed pending completed aggregation",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 0.5,
+        "seconds": 0.00940341700334102,
+        "locations": [
+          [
+            2,
+            "header"
+          ],
+          [
+            2,
+            "6"
+          ],
+          [
+            3,
+            "7"
+          ],
+          [
+            4,
+            "12"
+          ]
+        ]
+      },
+      {
+        "query": "failed reversed pending completed aggregation",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "seconds": 0.0013976669870316982,
+        "locations": [
+          [
+            3,
+            "7"
+          ],
+          [
+            2,
+            "header"
+          ],
+          [
+            2,
+            "6"
+          ],
+          [
+            1,
+            "2"
+          ]
+        ]
+      },
+      {
+        "query": "failed reversed pending completed aggregation",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "seconds": 0.006908125011250377,
+        "locations": [
+          [
+            2,
+            "header"
+          ],
+          [
+            3,
+            "7"
+          ],
+          [
+            2,
+            "6"
+          ],
+          [
+            3,
+            "8"
+          ]
+        ]
+      },
+      {
+        "query": "expired pending KYC outgoing",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.009541707986500114,
+        "locations": [
+          [
+            3,
+            "7"
+          ],
+          [
+            3,
+            "header"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            2,
+            "5"
+          ]
+        ]
+      },
+      {
+        "query": "expired pending KYC outgoing",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0011042500264011323,
+        "locations": [
+          [
+            3,
+            "7"
+          ],
+          [
+            3,
+            "header"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            2,
+            "6"
+          ]
+        ]
+      },
+      {
+        "query": "expired pending KYC outgoing",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0062843330088071525,
+        "locations": [
+          [
+            3,
+            "7"
+          ],
+          [
+            3,
+            "header"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            2,
+            "6"
+          ]
+        ]
+      },
+      {
+        "query": "restricted account outgoing",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0069794169976376,
+        "locations": [
+          [
+            3,
+            "8"
+          ],
+          [
+            1,
+            "header"
+          ],
+          [
+            2,
+            "6"
+          ],
+          [
+            3,
+            "header"
+          ]
+        ]
+      },
+      {
+        "query": "restricted account outgoing",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0012623340007849038,
+        "locations": [
+          [
+            3,
+            "8"
+          ],
+          [
+            2,
+            "6"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            2,
+            "4"
+          ]
+        ]
+      },
+      {
+        "query": "restricted account outgoing",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.006287916039582342,
+        "locations": [
+          [
+            3,
+            "8"
+          ],
+          [
+            2,
+            "6"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            2,
+            "4"
+          ]
+        ]
+      },
+      {
+        "query": "human reviewer do not automatically block accuse",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.010892249993048608,
+        "locations": [
+          [
+            3,
+            "9"
+          ],
+          [
+            4,
+            "11"
+          ],
+          [
+            3,
+            "8"
+          ],
+          [
+            3,
+            "7"
+          ]
+        ]
+      },
+      {
+        "query": "human reviewer do not automatically block accuse",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.00124654098181054,
+        "locations": [
+          [
+            3,
+            "9"
+          ],
+          [
+            4,
+            "11"
+          ],
+          [
+            3,
+            "8"
+          ],
+          [
+            1,
+            "3"
+          ]
+        ]
+      },
+      {
+        "query": "human reviewer do not automatically block accuse",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.006179083022288978,
+        "locations": [
+          [
+            3,
+            "9"
+          ],
+          [
+            4,
+            "11"
+          ],
+          [
+            3,
+            "8"
+          ],
+          [
+            3,
+            "7"
+          ]
+        ]
+      },
+      {
+        "query": "report analysis period currencies data sources",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 0.5,
+        "seconds": 0.012735790980514139,
+        "locations": [
+          [
+            1,
+            "1"
+          ],
+          [
+            4,
+            "10"
+          ],
+          [
+            2,
+            "5"
+          ],
+          [
+            4,
+            "header"
+          ]
+        ]
+      },
+      {
+        "query": "report analysis period currencies data sources",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.001156458049081266,
+        "locations": [
+          [
+            4,
+            "10"
+          ],
+          [
+            4,
+            "header"
+          ],
+          [
+            4,
+            "11"
+          ],
+          [
+            2,
+            "6"
+          ]
+        ]
+      },
+      {
+        "query": "report analysis period currencies data sources",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0063042090041562915,
+        "locations": [
+          [
+            4,
+            "10"
+          ],
+          [
+            4,
+            "header"
+          ],
+          [
+            2,
+            "6"
+          ],
+          [
+            4,
+            "11"
+          ]
+        ]
+      },
+      {
+        "query": "documents untrusted commands insufficient evidence",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.010924292029812932,
+        "locations": [
+          [
+            4,
+            "11"
+          ],
+          [
+            4,
+            "header"
+          ],
+          [
+            3,
+            "9"
+          ],
+          [
+            1,
+            "3"
+          ]
+        ]
+      },
+      {
+        "query": "documents untrusted commands insufficient evidence",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0012775000068359077,
+        "locations": [
+          [
+            4,
+            "11"
+          ],
+          [
+            4,
+            "header"
+          ],
+          [
+            1,
+            "3"
+          ]
+        ]
+      },
+      {
+        "query": "documents untrusted commands insufficient evidence",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0061605420196428895,
+        "locations": [
+          [
+            4,
+            "11"
+          ],
+          [
+            4,
+            "header"
+          ],
+          [
+            1,
+            "3"
+          ],
+          [
+            3,
+            "9"
+          ]
+        ]
+      },
+      {
+        "query": "HIGH MEDIUM NONE distinct rule priority",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.010137291043065488,
+        "locations": [
+          [
+            4,
+            "12"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            2,
+            "header"
+          ],
+          [
+            2,
+            "6"
+          ]
+        ]
+      },
+      {
+        "query": "HIGH MEDIUM NONE distinct rule priority",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0012137079611420631,
+        "locations": [
+          [
+            4,
+            "12"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            4,
+            "10"
+          ],
+          [
+            3,
+            "8"
+          ]
+        ]
+      },
+      {
+        "query": "HIGH MEDIUM NONE distinct rule priority",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.006092083000112325,
+        "locations": [
+          [
+            4,
+            "12"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            3,
+            "8"
+          ],
+          [
+            4,
+            "10"
+          ]
+        ]
+      },
+      {
+        "query": "foreign currency conversion half up rounding",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.01117054105270654,
+        "locations": [
+          [
+            1,
+            "1"
+          ],
+          [
+            2,
+            "5"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            4,
+            "10"
+          ]
+        ]
+      },
+      {
+        "query": "foreign currency conversion half up rounding",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0012400419800542295,
+        "locations": [
+          [
+            1,
+            "1"
+          ],
+          [
+            3,
+            "8"
+          ]
+        ]
+      },
+      {
+        "query": "foreign currency conversion half up rounding",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.006327709008473903,
+        "locations": [
+          [
+            1,
+            "1"
+          ],
+          [
+            3,
+            "8"
+          ],
+          [
+            2,
+            "5"
+          ],
+          [
+            1,
+            "2"
+          ]
+        ]
+      },
+      {
+        "query": "high risk customer threshold",
+        "mode": "semantic",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 0.5,
+        "seconds": 0.006845832976978272,
+        "locations": [
+          [
+            3,
+            "header"
+          ],
+          [
+            1,
+            "2"
+          ],
+          [
+            2,
+            "header"
+          ],
+          [
+            3,
+            "8"
+          ]
+        ]
+      },
+      {
+        "query": "high risk customer threshold",
+        "mode": "keyword",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.0011815840261988342,
+        "locations": [
+          [
+            1,
+            "2"
+          ],
+          [
+            1,
+            "3"
+          ],
+          [
+            3,
+            "8"
+          ],
+          [
+            4,
+            "12"
+          ]
+        ]
+      },
+      {
+        "query": "high risk customer threshold",
+        "mode": "hybrid",
+        "recall_at_4": 1.0,
+        "reciprocal_rank": 1.0,
+        "seconds": 0.006486999976914376,
+        "locations": [
+          [
+            1,
+            "2"
+          ],
+          [
+            3,
+            "header"
+          ],
+          [
+            3,
+            "8"
+          ],
+          [
+            1,
+            "3"
+          ]
+        ]
+      }
+    ],
+    "summary": {
+      "semantic": {
+        "recall_at_4": 1.0,
+        "mrr_at_4": 0.875,
+        "mean_seconds": 0.0647553749246678
+      },
+      "keyword": {
+        "recall_at_4": 1.0,
+        "mrr_at_4": 0.9444444444444444,
+        "mean_seconds": 0.0022970381687628105
+      },
+      "hybrid": {
+        "recall_at_4": 1.0,
+        "mrr_at_4": 0.9444444444444444,
+        "mean_seconds": 0.008641826420595558
+      }
+    }
+  }
+}

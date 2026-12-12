@@ -62,7 +62,7 @@ class Settings(BaseModel):
     reranker_model: str = DEFAULT_RERANKER_MODEL
     reranker_model_path: Path | None = None
     local_files_only: Literal[True] = True
-    enable_keyword_search: bool = False
+    enable_keyword_search: bool = True
     enable_reranker: bool = False
     retrieval_top_k: int = Field(default=4, ge=1, le=20)
     rrf_constant: int = Field(default=60, ge=1, le=1000)

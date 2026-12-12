@@ -86,6 +86,7 @@ def evaluate_risk(
     findings.sort(key=lambda finding: (0 if finding.priority == "HIGH" else 1, finding.transaction_id))
     result = RiskResult(
         kind="risk", task_id=task.task_id, findings=findings[:task.limit], total_flagged=len(findings),
+        matched_rule_ids=sorted({m.rule_id for f in findings for m in f.matches}),
         evaluated_transactions=len(displayed), truncated=len(findings) > task.limit,
         context=analysis_context(data, displayed, task.period or rules.period), policy_sources=rules.reporting_sources,
     )

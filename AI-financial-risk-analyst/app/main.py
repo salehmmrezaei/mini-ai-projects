@@ -1,4 +1,4 @@
-"""Minimal JSON CLI: local routing → deterministic tasks/evidence; no Phase 6 prose."""
+"""Local JSON CLI: validated plans, deterministic analysis and grounded policy explanations."""
 import argparse
 import json
 import sys

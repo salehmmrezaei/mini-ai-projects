@@ -88,12 +88,11 @@ def test_live_grounded_responses(user_request,expected):
 
 
 @pytest.mark.skipif(not LIVE,reason='Local Ollama integration disabled')
-@pytest.mark.xfail(strict=True,reason='Known qwen3:4b routing limitation: status-policy questions can be misrouted')
 @pytest.mark.parametrize('user_request',[
     'Should failed, pending and reversed transactions be counted in completed totals?',
     'According to the policy, how should failed, pending and reversed transactions be handled in financial totals?',
 ])
-def test_live_status_policy_routing_known_limitation(user_request):
+def test_live_status_policy_routing_regression(user_request):
     result=Orchestrator(initialize()).run(user_request)
     assert result.status=='success',result.model_dump_json()
     assert result.generation.status=='validated'
@@ -118,3 +117,14 @@ def test_live_policy_response_from_validated_plan():
     assert result.generation.required_tokens <= state.settings.num_ctx
     print(json.dumps({'case':'policy_validated_plan','generation':result.generation.model_dump(),
                       'citations':[s.source_id for s in result.citations]}))
+
+
+@pytest.mark.skipif(not LIVE,reason='Local Ollama integration disabled')
+def test_live_limited_risk_display_retains_complete_rule_evidence():
+    result=Orchestrator(initialize()).run('Check every rule, show only one flagged transaction and explain all triggered policy rules.')
+    assert result.status=='success',result.model_dump_json()
+    risk=next(r for r in result.results if r.kind=='risk')
+    policy=next(r for r in result.results if r.kind=='policy_evidence')
+    assert risk.total_flagged==57 and risk.truncated and len(risk.findings)==1
+    assert set(risk.matched_rule_ids)=={'R01','R02','R03','R04','R05','R06'}
+    assert len(policy.sources)==7

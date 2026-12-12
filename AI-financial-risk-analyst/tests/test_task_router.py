@@ -10,7 +10,14 @@ PLAN={'kind':'execute','tasks':[{'kind':'financial','task_id':'out','operation':
 
 class FakeClient:
     def __init__(self, content): self.content=content
-    def plan_json(self,prompt,schema): return self.content
+    def plan_json(self,prompt,schema):
+        if schema.get('title') == 'RoutingIntent':
+            try:
+                value=json.loads(self.content)
+                if value.get('kind')=='execute' and value.get('tasks'):
+                    return json.dumps({'mode':'execute','capabilities':list(dict.fromkeys(t['kind'] for t in value['tasks']))})
+            except (ValueError,TypeError): pass
+        return self.content
 
 class Backend(OllamaClient):
     def __init__(self,settings=None,count=2477,done='stop'):
