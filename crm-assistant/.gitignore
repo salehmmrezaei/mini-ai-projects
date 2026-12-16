@@ -1,0 +1,13 @@
+.DS_Store
+.venv/
+.venv-retrieval/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+.aws/
+data/
+storage/*
+!storage/.gitkeep
